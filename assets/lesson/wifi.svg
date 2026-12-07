@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17" height="12" viewBox="0 0 17 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="wifi">
+<path id="arc" d="M1.429 4.429C5.334 0.524 11.666 0.524 15.571 4.429" stroke-width="2.2" stroke-linecap="round" stroke="white"/>
+<path id="arc_2" d="M3.904 6.904C6.442 4.365 10.558 4.365 13.096 6.904" stroke-width="2.2" stroke-linecap="round" stroke="white"/>
+<path id="dot" d="M6.096 9.096C7.424 7.768 9.576 7.768 10.904 9.096L8.5 11.5L6.096 9.096Z" fill="white" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</svg>

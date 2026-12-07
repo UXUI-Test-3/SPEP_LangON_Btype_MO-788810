@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LangON 앱 프로토타입</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="app">
+  <main class="stage">
+    <aside class="flow" aria-label="화면 흐름">
+      <div class="flow__brand">
+        <span class="flow__eyebrow">LANGON · MAIN FLOW</span>
+        <h1 class="flow__title">첫 실행부터<br />샘플 레슨까지</h1>
+      </div>
+      <ol class="flow__list" id="flowList"></ol>
+      <div class="flow__actions">
+        <button class="flow__btn" id="restart" type="button">처음부터</button>
+        <button class="flow__btn" id="back" type="button">뒤로</button>
+      </div>
+      <p class="flow__hint">화면 안의 버튼과 선택지를 눌러 실제 앱처럼 진행할 수 있습니다. 왼쪽 목록에서 원하는 화면으로 바로 이동할 수도 있습니다.</p>
+    </aside>
+
+    <div class="phone" id="phone">
+      <div class="device" id="device">
+        <!-- splash -->
+<style>
+#s-splash { background: #0b1b3f; color: #fff; }
+#s-splash .sp-bg { position: absolute; inset: 0; pointer-events: none; }
+#s-splash .sp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#s-splash .sp-bg .sp-tint { position: absolute; inset: 0; background: rgba(11,27,63,0.82); }
+#s-splash .sp-overlay { position: absolute; left: -831.34px; top: -69px; width: 1992.695px; height: 932px; background: linear-gradient(to bottom, rgba(11,27,107,0.15), rgba(11,27,107,0.85)); pointer-events: none; }
+#s-splash .sp-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px 0 32px; }
+#s-splash .sp-time { font-weight: 600; font-size: 15px; line-height: 1.6; letter-spacing: -0.3px; color: #fff; }
+#s-splash .sp-right { display: flex; align-items: center; gap: 6px; }
+#s-splash .sp-right img { width: 18px; height: 18px; display: block; }
+#s-splash .sp-batt { width: 26px; height: 12px; border: 1px solid #fff; border-radius: 4px; padding: 2px; display: flex; align-items: center; }
+#s-splash .sp-batt i { width: 18px; height: 8px; border-radius: 2px; background: #fff; display: block; }
+#s-splash .sp-word { position: absolute; left: 108.1px; top: 408.4px; width: 143.935px; height: 39.922px; display: block; }
+#s-splash .sp-home { position: absolute; left: 113px; top: 746px; width: 134px; height: 34px; display: flex; align-items: center; }
+#s-splash .sp-home i { display: block; width: 134px; height: 5px; border-radius: 999px; background: #fff; }
+/* 로고 모션: 사용자 제공 영상(원 2개 → 리본 → 결합, 64프레임 · 80ms)의 배경을 투명하게 뺀 프레임을 캔버스로 1회 재생.
+   마지막 프레임의 로고가 원래 3D 로고(418:47407) 자리(x 119.8~246.2, y 249.7~382.6)에 오도록 배치 */
+#s-splash .sp-motion { position: absolute; left: 117.3px; top: 247.2px; width: 131.5px; height: 143px; pointer-events: none; will-change: transform; } /* 자기 레이어로 분리: 프레임이 바뀔 때 배경 사진까지 다시 그리지 않게 */
+</style>
+<section class="scr" id="s-splash" data-screen="splash">
+  <div class="sp-bg" aria-hidden="true">
+    <img src="assets/splash/bg-photo.jpg" alt="">
+    <div class="sp-tint"></div>
+    <img src="assets/splash/bg-overlay.jpg" alt="">
+  </div>
+  <div class="sp-overlay" aria-hidden="true"></div>
+  <div class="sp-status">
+    <p class="sp-time">9:41</p>
+    <div class="sp-right"><img src="assets/splash/icon-wifi.svg" alt=""><span class="sp-batt"><i></i></span></div>
+  </div>
+  <canvas class="sp-motion" role="img" aria-label="LangON 로고"></canvas>
+  <img class="sp-word" src="assets/splash/wordmark-langon.svg" alt="Langon">
+  <div class="sp-home" aria-hidden="true"><i></i></div>
+</section>
+<!-- gate -->
+<style>
+#s-gate { background: #fff; color: #0b1530; }
+#s-gate .gt-hero { position: absolute; left: 0; top: 0; width: 360px; height: 400px; overflow: hidden; border-radius: 0 0 32px 32px; background: #0b1b6b; }
+#s-gate .gt-pill { position: absolute; width: 159px; height: 47.236px; border-radius: 421.329px; background: linear-gradient(to bottom, #fff, rgba(255,255,255,0)); opacity: 0.3; }
+#s-gate .gt-pill.p1 { left: 42px; top: 249px; }
+#s-gate .gt-pill.p2 { left: -67px; top: 44px; }
+#s-gate .gt-mark { position: absolute; left: -63px; top: -99px; width: 719px; height: 719px; }
+#s-gate .gt-mark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+#s-gate .gt-mark img + img { mix-blend-mode: multiply; opacity: 0.5; }
+#s-gate .gt-glow { position: absolute; left: -1288px; top: -18px; width: 2882px; height: 1868px; display: block; pointer-events: none; }
+#s-gate .gt-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px 0 32px; }
+#s-gate .gt-time { font-weight: 600; font-size: 15px; line-height: 1.6; letter-spacing: -0.3px; color: #fff; }
+#s-gate .gt-right { display: flex; align-items: center; gap: 6px; }
+#s-gate .gt-right img { width: 18px; height: 18px; display: block; }
+#s-gate .gt-batt { width: 26px; height: 12px; border: 1px solid #fff; border-radius: 4px; padding: 2px; display: flex; align-items: center; }
+#s-gate .gt-batt i { width: 18px; height: 8px; border-radius: 2px; background: #fff; display: block; }
+#s-gate .gt-body { position: absolute; left: 24px; top: 428px; width: 312px; }
+#s-gate .gt-pager { display: flex; gap: 6px; align-items: center; height: 6px; }
+#s-gate .gt-pager i { display: block; width: 6px; height: 6px; border-radius: 3px; background: #d5dce6; }
+#s-gate .gt-pager i:first-child { width: 22px; background: #1158e8; }
+#s-gate .gt-title { margin-top: 24px; font-weight: 700; font-size: 28px; line-height: 1.2; letter-spacing: -0.56px; color: #0b1530; }
+#s-gate .gt-desc { margin-top: 10px; font-weight: 500; font-size: 15px; line-height: 1.6; letter-spacing: -0.3px; color: #4a5570; }
+#s-gate .gt-cta { position: absolute; left: 24px; top: 645.2px; width: 312px; height: 56px; border-radius: 999px; background: #1158e8; box-shadow: 0 10px 22px rgba(63,63,63,0.2); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; color: #fff; }
+#s-gate .gt-login { position: absolute; left: 0; top: 701.2px; width: 360px; display: flex; justify-content: center; gap: 6px; padding: 16px 0 8px; font-size: 13px; line-height: 1.6; letter-spacing: -0.26px; white-space: nowrap; }
+#s-gate .gt-login span { font-weight: 400; color: #6e7891; }
+#s-gate .gt-login button { font-weight: 500; font-size: 13px; line-height: 1.6; letter-spacing: -0.26px; color: #1158e8; text-decoration: underline; text-underline-position: from-font; }
+#s-gate .gt-home { position: absolute; left: 113px; top: 746px; width: 134px; height: 34px; display: flex; align-items: center; }
+#s-gate .gt-home i { display: block; width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-gate" data-screen="gate">
+  <div class="gt-hero" data-a="hero">
+    <div class="gt-pill p1" data-loop="drift" aria-hidden="true"></div>
+    <div class="gt-mark" data-a="float" data-loop="sway">
+      <img src="assets/gate/logo-mark-3d.png" alt="">
+      <img src="assets/gate/logo-mark-3d.png" alt="">
+    </div>
+    <img class="gt-glow" src="assets/gate/hero-ellipse.svg" alt="" aria-hidden="true">
+    <div class="gt-status">
+      <p class="gt-time">9:41</p>
+      <div class="gt-right"><img src="assets/gate/icon-wifi.svg" alt=""><span class="gt-batt"><i></i></span></div>
+    </div>
+    <div class="gt-pill p2" data-loop="drift" aria-hidden="true"></div>
+  </div>
+  <div class="gt-body">
+    <div class="gt-pager" data-a="up" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="gt-title" data-a="title"><span class="ln"><span>하루 10분,</span></span><span class="ln"><span>말하면서 느는 영어</span></span></h1>
+    <p class="gt-desc" data-a="up">AI 코치와 대화하면 실력이 느는 게 바로 보여요.</p>
+  </div>
+  <button class="gt-cta" type="button" data-go="q1" data-a="up">시작하기</button>
+  <div class="gt-login" data-a="up"><span>이미 계정이 있나요?</span><button type="button" data-go="signup">로그인</button></div>
+  <div class="gt-home" aria-hidden="true"><i></i></div>
+</section>
+<!-- q1 -->
+<style>
+#s-q1 { background: #f6f7f8; color: #fff; }
+#s-q1 .q1-hero { position: absolute; left: 0; top: 0; width: 360px; height: 260px; }
+#s-q1 .q1-hero img { display: block; width: 100%; height: 100%; }
+#s-q1 .q1-sheet { position: absolute; left: 0; top: 236px; width: 360px; height: 544px; background: #f6f7f8; border-radius: 24px 24px 0 0; }
+
+/* status bar */
+#s-q1 .q1-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; }
+#s-q1 .q1-status .t { position: absolute; left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: 19px; color: #fff; }
+#s-q1 .q1-status i { position: absolute; display: block; background: #fff; }
+#s-q1 .q1-status .s1 { left: 282px; top: 24px; width: 3px; height: 4px; border-radius: 1px; }
+#s-q1 .q1-status .s2 { left: 287px; top: 22px; width: 3px; height: 6px; border-radius: 1px; }
+#s-q1 .q1-status .s3 { left: 292px; top: 20px; width: 3px; height: 8px; border-radius: 1px; }
+#s-q1 .q1-status .s4 { left: 297px; top: 18px; width: 3px; height: 10px; border-radius: 1px; }
+#s-q1 .q1-status .bat { left: 310px; top: 18px; width: 24px; height: 12px; border-radius: 4px; background: none; border: 1px solid #fff; opacity: .9; }
+#s-q1 .q1-status .lvl { left: 312px; top: 20px; width: 18px; height: 8px; border-radius: 2px; }
+
+/* step header */
+#s-q1 .q1-head { position: absolute; left: 0; top: 48px; width: 360px; height: 44px; }
+#s-q1 .q1-back { position: absolute; left: 14px; top: 0; width: 24px; height: 24px; }
+#s-q1 .q1-back img { display: block; width: 24px; height: 24px; }
+#s-q1 .q1-step { position: absolute; left: 290px; top: 4px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 13px; line-height: 16px; color: rgba(255,255,255,.72); white-space: nowrap; }
+#s-q1 .q1-track { position: absolute; left: 24px; top: 40px; width: 312px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); }
+#s-q1 .q1-fill { position: absolute; left: 0; top: 0; height: 3px; border-radius: 2px; width: calc(var(--p) * 100%); background: linear-gradient(90deg, #1158e8 0%, #2f6bff 60%, #3ee6c1 100%); }
+
+/* step title */
+#s-q1 .q1-eyebrow { position: absolute; left: 24px; top: 112px; font-weight: 600; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; color: #3ee6c1; white-space: nowrap; }
+#s-q1 .q1-title { position: absolute; left: 24px; top: 134px; font-weight: 700; font-size: 24px; line-height: 1.4; letter-spacing: -0.72px; color: #fff; white-space: nowrap; }
+#s-q1 .q1-sub { position: absolute; left: 24px; top: 208px; font-weight: 400; font-size: 14px; line-height: 17px; letter-spacing: -0.28px; color: rgba(255,255,255,.72); white-space: nowrap; }
+
+/* image options */
+#s-q1 .q1-opts { position: absolute; left: 24px; top: 256px; width: 312px; display: flex; flex-wrap: wrap; gap: 10px; }
+#s-q1 .q1-opt { position: relative; width: 151px; height: 124px; padding: 12px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left; border: 0 solid #1158e8; isolation: isolate; }
+#s-q1 .q1-opt.wide { width: 312px; height: 72px; flex-direction: row; align-items: center; }
+#s-q1 .q1-opt .bg, #s-q1 .q1-opt .dim { position: absolute; inset: 0; z-index: -3; }
+#s-q1 .q1-opt .bg { width: 100%; height: 100%; object-fit: cover; }
+#s-q1 .q1-opt .dim { z-index: -2; background: rgba(11,27,63,.5); }
+#s-q1 .q1-opt .photo { position: absolute; z-index: -2; object-fit: cover; pointer-events: none; }
+#s-q1 .q1-opt .grad { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(14,26,43,0) 0%, #0e1a2b 100%); }
+#s-q1 .q1-opt .top { display: flex; justify-content: flex-end; }
+#s-q1 .q1-opt .chk { position: relative; width: 24px; height: 24px; border-radius: 999px; border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; }
+#s-q1 .q1-opt .chk img { width: 14px; height: 14px; display: none; }
+#s-q1 .q1-opt .lb { font-weight: 600; font-size: 15px; line-height: 1.3; letter-spacing: -0.3px; color: #fff; }
+#s-q1 .q1-opt.wide .lb { line-height: 1.6; white-space: nowrap; }
+
+/* per-card photo crops (Figma) */
+#s-q1 .o1 .photo { left: -30px; top: -8px; width: 212px; height: 141px; }
+#s-q1 .o2 .photo { left: -35px; top: 0; width: 221px; height: 125px; }
+#s-q1 .o2 .grad { top: 43px; height: 82px; }
+#s-q1 .o3 .photo { left: -71px; top: 0; width: 222px; height: 125px; }
+#s-q1 .o4 .photo { left: -36px; top: 0; width: 223px; height: 125px; }
+#s-q1 .o5 .photo { left: -19px; top: -45px; width: 335px; height: 223px; }
+
+/* selected (Figma: option 1 shown selected) */
+#s-q1 .q1-opt.on { border-width: 3px; }
+#s-q1 .q1-opt.on .dim { background: rgba(11,27,63,.35); }
+#s-q1 .q1-opt.on .grad { top: -3px; height: calc(100% + 3px); background: linear-gradient(180deg, rgba(11,27,107,0) 0%, #0b1b6b 100%); }
+#s-q1 .q1-opt.on .chk { border: 0; background: linear-gradient(143.77deg, #19d3c5 20.16%, #0095ff 49.93%, #6b9afe 72.48%, #dcf17e 91.62%); }
+#s-q1 .q1-opt.on .chk img { display: block; }
+
+/* CTA */
+#s-q1 .q1-cta { position: absolute; left: 24px; top: 692px; width: 312px; height: 56px; border-radius: 999px; background: #1158e8; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; box-shadow: 0 10px 22px rgba(63,63,63,.2); transition: opacity .25s ease; }
+#s-q1 .q1-cta.is-disabled { opacity: .38; box-shadow: none; pointer-events: none; }
+#s-q1 .q1-home { position: absolute; left: 113px; top: 767px; width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-q1" data-screen="q1">
+  <div class="q1-hero" data-a="hero"><img src="assets/q1/hero-bg.svg" alt=""></div>
+  <div class="q1-sheet"></div>
+
+  <div class="q1-status" aria-hidden="true">
+    <span class="t">9:41</span>
+    <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="bat"></i><i class="lvl"></i>
+  </div>
+
+  <div class="q1-head">
+    <button class="q1-back" type="button" aria-label="뒤로" data-back><img src="assets/q1/back.svg" alt=""></button>
+    <span class="q1-step">01 / 04</span>
+    <div class="q1-track"><div class="q1-fill" data-a="progress" style="--p:0.25"></div></div>
+  </div>
+
+  <p class="q1-eyebrow mono" data-a="eyebrow">STEP 01 · PURPOSE</p>
+  <h1 class="q1-title" data-a="title"><span class="ln"><span>왜 영어 공부를</span></span><span class="ln"><span>하고 싶으신가요?</span></span></h1>
+  <p class="q1-sub" data-a="up">가장 가까운 이유 하나를 골라 주세요</p>
+
+  <div class="q1-opts" data-select="single">
+    <button type="button" class="q1-opt o1" data-opt data-a="up">
+      <img class="bg" src="assets/q1/opt1-bg.jpg" alt=""><span class="dim"></span>
+      <img class="photo" src="assets/q1/opt1-photo.jpg" alt=""><span class="grad"></span>
+      <span class="top"><span class="chk"><img src="assets/q1/icon-check.svg" alt=""></span></span>
+      <span class="lb">비즈니스 영어를<br>잘하고 싶어요</span>
+    </button>
+    <button type="button" class="q1-opt o2" data-opt data-a="up">
+      <img class="bg" src="assets/q1/opt2-bg.jpg" alt=""><span class="dim"></span>
+      <img class="photo" src="assets/q1/opt2-photo.jpg" alt=""><span class="grad"></span>
+      <span class="top"><span class="chk"><img src="assets/q1/icon-check.svg" alt=""></span></span>
+      <span class="lb">자신 있게<br>말하고 싶어요</span>
+    </button>
+    <button type="button" class="q1-opt o3" data-opt data-a="up">
+      <img class="bg" src="assets/q1/opt3-bg.jpg" alt=""><span class="dim"></span>
+      <img class="photo" src="assets/q1/opt3-photo.jpg" alt=""><span class="grad"></span>
+      <span class="top"><span class="chk"><img src="assets/q1/icon-check.svg" alt=""></span></span>
+      <span class="lb">여행에서 막힘없이<br>말하고 싶어요</span>
+    </button>
+    <button type="button" class="q1-opt o4" data-opt data-a="up">
+      <img class="bg" src="assets/q1/opt4-bg.jpg" alt=""><span class="dim"></span>
+      <img class="photo" src="assets/q1/opt4-photo.jpg" alt=""><span class="grad"></span>
+      <span class="top"><span class="chk"><img src="assets/q1/icon-check.svg" alt=""></span></span>
+      <span class="lb">영어 콘텐츠를<br>즐기고 싶어요</span>
+    </button>
+    <button type="button" class="q1-opt o5 wide" data-opt data-a="up">
+      <img class="bg" src="assets/q1/opt5-bg.jpg" alt=""><span class="dim"></span>
+      <img class="photo" src="assets/q1/opt5-photo.jpg" alt=""><span class="grad"></span>
+      <span class="lb">꾸준히 영어 공부를 하고 싶어요</span>
+      <span class="top"><span class="chk"><img src="assets/q1/icon-check.svg" alt=""></span></span>
+    </button>
+  </div>
+
+  <button type="button" class="q1-cta is-disabled" data-cta data-go="q2" data-a="up">다음</button>
+  <div class="q1-home" aria-hidden="true"></div>
+</section>
+<!-- q2 -->
+<style>
+#s-q2 { background: #f6f7f8; color: #fff; }
+#s-q2 .q2-hero { position: absolute; left: 0; top: 0; width: 360px; height: 262px; }
+#s-q2 .q2-hero img { display: block; width: 100%; height: 100%; }
+#s-q2 .q2-sheet { position: absolute; left: 0; top: 238px; width: 360px; height: 542px; background: #f6f7f8; border-radius: 24px 24px 0 0; }
+/* status bar */
+#s-q2 .q2-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; color: #fff; }
+#s-q2 .q2-time { position: absolute; left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: normal; }
+#s-q2 .q2-status i { position: absolute; width: 3px; background: #fff; border-radius: 1px; }
+#s-q2 .q2-bat { position: absolute; left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #fff; border-radius: 4px; opacity: .9; }
+#s-q2 .q2-batl { position: absolute; left: 312px; top: 20px; width: 18px; height: 8px; background: #fff; border-radius: 2px; }
+/* step header */
+#s-q2 .q2-head { position: absolute; left: 0; top: 48px; width: 360px; height: 44px; }
+#s-q2 .q2-back { position: absolute; left: 14px; top: 0; width: 24px; height: 24px; }
+#s-q2 .q2-back img { display: block; width: 24px; height: 24px; }
+#s-q2 .q2-step { position: absolute; left: 287px; top: 4px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 13px; line-height: normal; color: rgba(255,255,255,.72); white-space: nowrap; }
+#s-q2 .q2-track { position: absolute; left: 24px; top: 40px; width: 312px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+#s-q2 .q2-fill { height: 3px; width: calc(var(--p) * 100%); border-radius: 2px; background: linear-gradient(90deg, #1158e8 0%, #2f6bff 60%, #3ee6c1 100%); }
+/* step title */
+#s-q2 .q2-eyebrow { position: absolute; left: 24px; top: 112px; font-weight: 600; font-size: 12px; line-height: normal; letter-spacing: 1.2px; color: #3ee6c1; white-space: nowrap; }
+#s-q2 .q2-title { position: absolute; left: 24px; top: 134px; font-weight: 700; font-size: 24px; line-height: 1.4; letter-spacing: -0.72px; color: #fff; white-space: nowrap; }
+#s-q2 .q2-sub { position: absolute; left: 24px; top: 208px; font-weight: 400; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: rgba(255,255,255,.72); white-space: nowrap; }
+/* count badge */
+#s-q2 .q2-count { position: absolute; left: 282px; top: 204px; width: 54px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.14); overflow: hidden; color: #3ee6c1; font-weight: 600; font-size: 12px; line-height: normal; text-align: center; padding-top: 5px; white-space: nowrap; }
+
+/* options (TH/SelectRow, Figma 2306:12966 @답변) — 위 2개만 선택 가능, 아래 3개는 막힘 */
+#s-q2 .q2-opts { position: absolute; left: 24px; top: 258px; width: 308.42px; display: flex; flex-direction: column; gap: 9.43px; }
+#s-q2 .q2-opt { position: relative; flex: none; display: block; width: 308.42px; height: 75.45px; border-radius: 24px; background: #fff; box-shadow: 0 1.89px 7.55px rgba(10,26,51,.04); text-align: left; transition: background-color .2s ease, box-shadow .2s ease; }
+#s-q2 .q2-opt:focus-visible { outline: 3px solid rgba(17,88,232,.45); outline-offset: 2px; }
+#s-q2 .q2-opt.is-locked { cursor: default; }
+#s-q2 .q2-lb { position: absolute; left: 16px; top: 23px; font-family: "Noto Sans KR", "Pretendard", sans-serif; font-weight: 500; font-size: 14px; line-height: 28.3px; color: #222; white-space: pre; }
+/* 아이콘 원(38px)은 그림자 여백 포함 72×73 SVG: 원이 (16, 10.36)에 있음 → 행 안 (16, 19)에 원이 오도록 */
+#s-q2 .q2-ic { display: none; position: absolute; left: 0; top: 8.64px; width: 72px; height: 73px; pointer-events: none; }
+/* 체크: 그림자 여백 포함 SVG. 회색은 (249, 20.7), 그라데이션은 (244.3, 20)에 두면 Figma 체크 위치와 같음 */
+#s-q2 .q2-ck { position: absolute; display: block; pointer-events: none; }
+#s-q2 .q2-ck-off { left: 249px; top: 20.7px; width: 56px; height: 52px; }
+#s-q2 .q2-ck-on { display: none; left: 244.3px; top: 20px; width: 57.44px; height: 53.02px; }
+/* selected (Figma 2306:12984 / 2312:3812) */
+#s-q2 .q2-opt.on { background: #0c2886; box-shadow: none; }
+#s-q2 .q2-opt.on .q2-ic { display: block; }
+#s-q2 .q2-opt.on .q2-lb { left: 64px; top: 27px; line-height: 22.3px; color: #fff; }
+#s-q2 .q2-opt.on .q2-ck-off { display: none; }
+#s-q2 .q2-opt.on .q2-ck-on { display: block; }
+
+/* CTA */
+#s-q2 .q2-cta { position: absolute; left: 24px; top: 692px; width: 312px; height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #1158e8; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; white-space: nowrap; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); transition: opacity .25s ease; }
+#s-q2 .q2-cta.is-disabled { opacity: .38; pointer-events: none; cursor: not-allowed; }
+#s-q2 .q2-home { position: absolute; left: 113px; top: 766px; width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-q2" data-screen="q2">
+  <div class="q2-hero" data-a="hero"><img src="assets/q2/hero-bg.svg" alt=""></div>
+  <div class="q2-sheet"></div>
+
+  <div class="q2-status" aria-hidden="true">
+    <span class="q2-time">9:41</span>
+    <i style="left:282px;top:24px;height:4px"></i><i style="left:287px;top:22px;height:6px"></i><i style="left:292px;top:20px;height:8px"></i><i style="left:297px;top:18px;height:10px"></i>
+    <span class="q2-bat"></span><span class="q2-batl"></span>
+  </div>
+
+  <div class="q2-head">
+    <button class="q2-back" type="button" data-back aria-label="뒤로"><img src="assets/q2/back.svg" alt=""></button>
+    <span class="q2-step">02 / 04</span>
+    <div class="q2-track"><div class="q2-fill" data-a="progress" style="--p:0.5"></div></div>
+  </div>
+
+  <p class="q2-eyebrow mono" data-a="eyebrow">STEP 02 · SITUATION</p>
+  <h1 class="q2-title" data-a="title">
+    <span class="ln"><span>어떤 상황에서 영어를</span></span>
+    <span class="ln"><span>잘하고 싶으신가요?</span></span>
+  </h1>
+  <p class="q2-sub" data-a="up">최대 2개까지 선택할 수 있어요</p>
+  <div class="q2-count mono" data-a="up"><span data-count>0</span> / 2</div>
+
+  <div class="q2-opts" data-select="multi" data-max="2">
+    <button class="q2-opt" type="button" data-opt data-a="up">
+      <img class="q2-ic" src="assets/q2/ic-briefcase.svg" alt="">
+      <span class="q2-lb">비즈니스 영어를  잘하고 싶어요</span>
+      <img class="q2-ck q2-ck-off" src="assets/q2/check-off.svg" alt=""><img class="q2-ck q2-ck-on" src="assets/q2/check-on.svg" alt="">
+    </button>
+    <button class="q2-opt" type="button" data-opt data-a="up">
+      <img class="q2-ic" src="assets/q2/ic-users.svg" alt="">
+      <span class="q2-lb">자신 있게 말하고 싶어요</span>
+      <img class="q2-ck q2-ck-off" src="assets/q2/check-off.svg" alt=""><img class="q2-ck q2-ck-on" src="assets/q2/check-on.svg" alt="">
+    </button>
+    <div class="q2-opt is-locked" data-a="up" aria-disabled="true">
+      <span class="q2-lb">여행에서 막힘없이 말하고 싶어요</span>
+      <img class="q2-ck q2-ck-off" src="assets/q2/check-off.svg" alt=""><img class="q2-ck q2-ck-on" src="assets/q2/check-on.svg" alt="">
+    </div>
+    <div class="q2-opt is-locked" data-a="up" aria-disabled="true">
+      <span class="q2-lb">영어 콘텐츠를 즐기고 싶어요</span>
+      <img class="q2-ck q2-ck-off" src="assets/q2/check-off.svg" alt=""><img class="q2-ck q2-ck-on" src="assets/q2/check-on.svg" alt="">
+    </div>
+    <div class="q2-opt is-locked" data-a="up" aria-disabled="true">
+      <span class="q2-lb">꾸준히 영어 공부를 하고 싶어요</span>
+      <img class="q2-ck q2-ck-off" src="assets/q2/check-off.svg" alt=""><img class="q2-ck q2-ck-on" src="assets/q2/check-on.svg" alt="">
+    </div>
+  </div>
+
+  <button class="q2-cta is-disabled" type="button" data-cta data-go="q3" data-a="up">다음</button>
+  <div class="q2-home" aria-hidden="true"></div>
+</section>
+<!-- q3 -->
+<style>
+#s-q3 { background: #f6f7f8; color: #0e1a2b; }
+#s-q3 .q3-hero { position: absolute; left: 0; top: 0; width: 360px; height: 262px; }
+#s-q3 .q3-hero img { display: block; width: 100%; height: 100%; }
+#s-q3 .q3-sheet { position: absolute; left: 0; top: 238px; width: 360px; height: 542px; background: #f6f7f8; border-radius: 24px 24px 0 0; }
+/* status bar */
+#s-q3 .q3-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; color: #fff; }
+#s-q3 .q3-time { position: absolute; left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: normal; }
+#s-q3 .q3-status i { position: absolute; width: 3px; background: #fff; border-radius: 1px; }
+#s-q3 .q3-bat { position: absolute; left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #fff; border-radius: 4px; opacity: .9; }
+#s-q3 .q3-batl { position: absolute; left: 312px; top: 20px; width: 18px; height: 8px; background: #fff; border-radius: 2px; }
+/* step header */
+#s-q3 .q3-head { position: absolute; left: 0; top: 48px; width: 360px; height: 44px; }
+#s-q3 .q3-back { position: absolute; left: 14px; top: 0; width: 24px; height: 24px; }
+#s-q3 .q3-back img { display: block; width: 24px; height: 24px; }
+#s-q3 .q3-step { position: absolute; left: 287px; top: 4px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 13px; line-height: normal; color: rgba(255,255,255,.72); white-space: nowrap; }
+#s-q3 .q3-track { position: absolute; left: 24px; top: 40px; width: 312px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+#s-q3 .q3-fill { height: 3px; width: calc(var(--p) * 100%); border-radius: 2px; background: linear-gradient(90deg, #1158e8 0%, #2f6bff 60%, #3ee6c1 100%); }
+/* title */
+#s-q3 .q3-eyebrow { position: absolute; left: 24px; top: 112px; font-weight: 600; font-size: 12px; line-height: normal; letter-spacing: 1.2px; color: #3ee6c1; white-space: nowrap; }
+#s-q3 .q3-title { position: absolute; left: 24px; top: 134px; font-weight: 700; font-size: 24px; line-height: 1.4; letter-spacing: -0.72px; color: #fff; white-space: nowrap; }
+#s-q3 .q3-sub { position: absolute; left: 24px; top: 208px; font-weight: 400; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: rgba(255,255,255,.72); white-space: nowrap; }
+#s-q3 .q3-count { position: absolute; left: 282px; top: 204px; width: 54px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.14); padding-top: 5px; text-align: center; font-weight: 600; font-size: 12px; line-height: normal; color: #3ee6c1; }
+/* chips */
+#s-q3 .q3-chips { position: absolute; left: 24px; top: 258px; width: 312px; height: 192px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px 8px; }
+#s-q3 .q3-chip { height: 40px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #dde1e6; border-radius: 999px; font-weight: 600; font-size: 14px; line-height: 1.4; letter-spacing: -0.28px; color: #0e1a2b; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+#s-q3 .q3-chip:focus-visible { outline: 3px solid rgba(17,88,232,.45); outline-offset: 2px; }
+#s-q3 .q3-chip.on { background: #0c2886; border-color: #0c2886; color: #fff; } /* Figma 2270:11844 선택 칩: Q2 선택 카드와 같은 네이비 */
+/* sample sentences */
+#s-q3 .q3-sample { position: absolute; left: 24px; top: 470px; width: 312px; height: 178px; background: #fff; border-radius: 18px; box-shadow: 0 4px 16px rgba(10,26,51,.05); overflow: hidden; }
+#s-q3 .q3-sample-h { position: absolute; left: 16px; top: 16px; font-weight: 700; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: #0e1a2b; white-space: nowrap; }
+#s-q3 .q3-rows { position: absolute; left: 16px; top: 53px; width: 280px; display: flex; flex-direction: column; gap: 8px; }
+#s-q3 .q3-row { display: flex; align-items: center; gap: 6px; }
+#s-q3 .q3-tag { flex: none; padding: 6px 8px; border-radius: 6px; background: #eef4ff; font-weight: 700; font-size: 11px; line-height: normal; letter-spacing: -0.22px; color: #1158e8; white-space: nowrap; }
+#s-q3 .q3-en { font-family: "Outfit", "Pretendard", sans-serif; font-weight: 500; font-size: 13px; line-height: normal; color: #454b57; white-space: nowrap; }
+#s-q3 .q3-rule { height: 1px; background: #edf1f9; }
+/* CTA */
+#s-q3 .q3-cta { position: absolute; left: 24px; top: 692px; width: 312px; height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #1158e8; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); transition: opacity .25s ease; }
+#s-q3 .q3-cta.is-disabled { opacity: .38; pointer-events: none; cursor: not-allowed; }
+#s-q3 .q3-home { position: absolute; left: 113px; top: 766px; width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-q3" data-screen="q3">
+  <div class="q3-hero" data-a="hero"><img src="assets/q3/hero-bg.svg" alt=""></div>
+  <div class="q3-sheet"></div>
+
+  <div class="q3-status" aria-hidden="true">
+    <span class="q3-time">9:41</span>
+    <i style="left:282px;top:24px;height:4px"></i><i style="left:287px;top:22px;height:6px"></i><i style="left:292px;top:20px;height:8px"></i><i style="left:297px;top:18px;height:10px"></i>
+    <span class="q3-bat"></span><span class="q3-batl"></span>
+  </div>
+
+  <div class="q3-head">
+    <button class="q3-back" type="button" data-back aria-label="뒤로"><img src="assets/q3/back.svg" alt=""></button>
+    <span class="q3-step">03 / 04</span>
+    <div class="q3-track"><div class="q3-fill" data-a="progress" style="--p:0.75"></div></div>
+  </div>
+
+  <p class="q3-eyebrow mono" data-a="eyebrow">STEP 03 · CONVERSATION</p>
+  <h1 class="q3-title" data-a="title">
+    <span class="ln"><span>어떤 대화를</span></span>
+    <span class="ln"><span>자주 하게 될까요?</span></span>
+  </h1>
+  <p class="q3-sub" data-a="up">최대 3개까지 선택할 수 있어요</p>
+  <div class="q3-count mono" data-a="up"><span data-count>0</span> / 3</div>
+
+  <div class="q3-chips" data-select="multi" data-max="3">
+    <button class="q3-chip" type="button" data-opt data-a="up">미팅 진행하기</button>
+    <button class="q3-chip" type="button" data-opt data-a="up">일정 조율하기</button>
+    <button class="q3-chip" type="button" data-opt data-a="up">이슈 공유하기</button>
+    <button class="q3-chip" type="button" data-opt data-a="up">의견 조율하기</button>
+    <button class="q3-chip" type="button" data-opt data-a="up">프로젝트 진행 상황 보고하기</button>
+    <button class="q3-chip" type="button" data-opt data-a="up">확인/승인 요청하기</button>
+  </div>
+
+  <div class="q3-sample" data-a="up">
+    <p class="q3-sample-h">이런 문장을 연습하게 돼요</p>
+    <div class="q3-rows">
+      <div class="q3-row" data-a="up"><span class="q3-tag">일정 조율</span><span class="q3-en">Could we push the meeting to Friday?</span></div>
+      <div class="q3-rule"></div>
+      <div class="q3-row" data-a="up"><span class="q3-tag">의견 조율</span><span class="q3-en">I see your point, but how about…</span></div>
+      <div class="q3-rule"></div>
+      <div class="q3-row" data-a="up"><span class="q3-tag">진행 보고</span><span class="q3-en">We’re about 70% done with phase 1.</span></div>
+    </div>
+  </div>
+
+  <button class="q3-cta is-disabled" type="button" data-cta data-go="q4" data-a="up">다음</button>
+  <div class="q3-home" aria-hidden="true"></div>
+</section>
+<!-- q4 -->
+<style>
+#s-q4 { background: #f6f7f8; color: #0e1a2b; }
+#s-q4 .q4-hero { position: absolute; left: 0; top: 0; width: 360px; height: 260px; }
+#s-q4 .q4-hero img { display: block; width: 100%; height: 100%; }
+#s-q4 .q4-sheet { position: absolute; left: 0; top: 236px; width: 360px; height: 544px; background: #f6f7f8; border-radius: 24px 24px 0 0; }
+/* status bar */
+#s-q4 .q4-status { position: absolute; left: 0; top: 0; width: 360px; height: 44px; color: #fff; }
+#s-q4 .q4-time { position: absolute; left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: normal; }
+#s-q4 .q4-status i { position: absolute; width: 3px; background: #fff; border-radius: 1px; }
+#s-q4 .q4-bat { position: absolute; left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #fff; border-radius: 4px; opacity: .9; }
+#s-q4 .q4-batl { position: absolute; left: 312px; top: 20px; width: 18px; height: 8px; background: #fff; border-radius: 2px; }
+/* step header */
+#s-q4 .q4-head { position: absolute; left: 0; top: 48px; width: 360px; height: 44px; }
+#s-q4 .q4-back { position: absolute; left: 14px; top: 0; width: 24px; height: 24px; }
+#s-q4 .q4-back img { display: block; width: 24px; height: 24px; }
+#s-q4 .q4-step { position: absolute; left: 286px; top: 4px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 13px; line-height: normal; color: rgba(255,255,255,.72); white-space: nowrap; }
+#s-q4 .q4-track { position: absolute; left: 24px; top: 40px; width: 312px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+#s-q4 .q4-fill { height: 3px; width: calc(var(--p) * 100%); border-radius: 2px; background: linear-gradient(90deg, #1158e8 0%, #2f6bff 60%, #3ee6c1 100%); }
+/* title */
+#s-q4 .q4-eyebrow { position: absolute; left: 24px; top: 112px; font-weight: 600; font-size: 12px; line-height: normal; letter-spacing: 1.2px; color: #3ee6c1; white-space: nowrap; }
+#s-q4 .q4-title { position: absolute; left: 24px; top: 134px; font-weight: 700; font-size: 24px; line-height: 1.4; letter-spacing: -0.72px; color: #fff; white-space: nowrap; }
+#s-q4 .q4-sub { position: absolute; left: 24px; top: 208px; font-weight: 400; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: rgba(255,255,255,.72); white-space: nowrap; }
+
+/* tone slider (Figma "@ 답변 · 슬라이더": 296×92 at 32,340) */
+#s-q4 .q4-slider { position: absolute; left: 32px; top: 340px; width: 296px; height: 92px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#s-q4 .q4-track-line { position: absolute; left: 11px; right: 11px; top: 24px; height: 4px; border-radius: 2px; background: #0c2886; }
+#s-q4 .q4-stop { position: absolute; top: 15px; width: 22px; height: 22px; border-radius: 50%; background: #0c2886; }
+#s-q4 .q4-stop::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+#s-q4 .q4-stop:focus-visible { outline: 3px solid rgba(17,88,232,.45); outline-offset: 3px; }
+#s-q4 .q4-knob { position: absolute; left: 147.5px; top: 26px; width: 52px; height: 52px; border-radius: 50%; transform: translate(-50%, -50%); background: linear-gradient(143.77deg, #19d3c5 20.16%, #0095ff 49.93%, #6b9afe 72.48%, #dcf17e 91.62%); box-shadow: 0 8px 20px rgba(0,149,255,.25); pointer-events: none; z-index: 1; }
+#s-q4 .q4-lbl { position: absolute; top: 64px; width: 100px; height: 24px; font-family: "Noto Sans KR", "Pretendard", sans-serif; font-weight: 400; font-size: 16px; line-height: 24px; color: #222; white-space: nowrap; }
+#s-q4 .q4-lbl-l { left: 0; text-align: left; }
+#s-q4 .q4-lbl-c { left: 97.5px; text-align: center; }
+#s-q4 .q4-lbl-r { right: 0; text-align: right; }
+
+/* CTA */
+#s-q4 .q4-cta { position: absolute; left: 24px; top: 695px; width: 312px; height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #1158e8; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; white-space: nowrap; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); transition: opacity .25s ease; }
+#s-q4 .q4-cta.is-disabled { opacity: .38; pointer-events: none; cursor: not-allowed; }
+#s-q4 .q4-home { position: absolute; left: 113px; top: 766px; width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-q4" data-screen="q4">
+  <div class="q4-hero" data-a="hero"><img src="assets/q4/hero-bg.svg" alt=""></div>
+  <div class="q4-sheet"></div>
+
+  <div class="q4-status" aria-hidden="true">
+    <span class="q4-time">9:41</span>
+    <i style="left:282px;top:24px;height:4px"></i><i style="left:287px;top:22px;height:6px"></i><i style="left:292px;top:20px;height:8px"></i><i style="left:297px;top:18px;height:10px"></i>
+    <span class="q4-bat"></span><span class="q4-batl"></span>
+  </div>
+
+  <div class="q4-head">
+    <button class="q4-back" type="button" data-back aria-label="뒤로"><img src="assets/q4/back.svg" alt=""></button>
+    <span class="q4-step">04 / 04</span>
+    <div class="q4-track"><div class="q4-fill" data-a="progress" style="--p:1"></div></div>
+  </div>
+
+  <p class="q4-eyebrow mono" data-a="eyebrow">STEP 04 · TONE</p>
+  <h1 class="q4-title" data-a="title">
+    <span class="ln"><span>원하는 대화 톤을</span></span>
+    <span class="ln"><span>골라 주세요</span></span>
+  </h1>
+  <p class="q4-sub" data-a="up">가장 편하게 쓰고 싶은 톤 하나를 선택해 주세요</p>
+
+  <div class="q4-slider" data-slider data-a="up">
+    <span class="q4-track-line"></span>
+    <button class="q4-stop" type="button" data-stop="0" data-left="11" style="left:0" aria-label="정중한"></button>
+    <button class="q4-stop" type="button" data-stop="1" data-left="83.25" style="left:72.25px" aria-label="정중한과 유연한 사이"></button>
+    <button class="q4-stop" type="button" data-stop="2" data-left="147.5" style="left:136.5px" aria-label="유연한"></button>
+    <button class="q4-stop" type="button" data-stop="3" data-left="212.75" style="left:201.75px" aria-label="유연한과 활기찬 사이"></button>
+    <button class="q4-stop" type="button" data-stop="4" data-left="285" style="left:274px" aria-label="활기찬"></button>
+    <span class="q4-knob" data-knob style="left:147.5px"></span>
+    <p class="q4-lbl q4-lbl-l">정중한</p>
+    <p class="q4-lbl q4-lbl-c">유연한</p>
+    <p class="q4-lbl q4-lbl-r">활기찬</p>
+  </div>
+
+  <button class="q4-cta is-disabled" type="button" data-cta data-go="loading" data-a="up">맞춤 코스 추천받기</button>
+  <div class="q4-home" aria-hidden="true"></div>
+</section>
+<!-- loading -->
+<style>
+#s-loading { background: #0b1b6b; color: #fff; }
+#s-loading .ld-bg { position: absolute; left: 0; top: 0; width: 360px; height: 780px; display: block; pointer-events: none; }
+#s-loading .ld-time { position: absolute; left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: normal; color: #fff; white-space: nowrap; }
+#s-loading .ld-sig { position: absolute; width: 3px; border-radius: 1px; background: #fff; }
+#s-loading .ld-batt { position: absolute; left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #fff; border-radius: 4px; opacity: 0.9; }
+#s-loading .ld-batt-lv { position: absolute; left: 312px; top: 20px; width: 18px; height: 8px; border-radius: 2px; background: #fff; }
+#s-loading .ld-home { position: absolute; left: 113px; top: 766px; width: 134px; height: 5px; border-radius: 3px; background: #fff; }
+#s-loading .ld-book { position: absolute; left: 64px; top: 128px; width: 232px; height: 232px; }
+/* 책: 사용자 제공 GIF(64프레임)의 흰 배경을 뺀 프레임을 캔버스로 1회 재생. GIF 624px → 책 자리 232px 배율, 프레임은 잘라낸 영역(47,13)부터 */
+#s-loading .ld-book-motion { position: absolute; left: 17.5px; top: 4.8px; width: 198px; height: 185px; display: block; pointer-events: none; }
+/* 별(Figma 2301:23193): 책 오른쪽 위에서 은은하게 반짝임 */
+#s-loading .ld-star { position: absolute; left: 222px; top: 106px; width: 79px; height: 80px; overflow: visible; pointer-events: none; }
+#s-loading .ld-pct { position: absolute; left: 0; top: 384px; width: 360px; text-align: center; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 700; font-size: 48px; line-height: normal; letter-spacing: -1.44px; background: linear-gradient(to right, #fff, #3ee6c1); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+#s-loading .ld-title { position: absolute; left: 0; top: 450px; width: 360px; text-align: center; font-weight: 700; font-size: 20px; line-height: normal; letter-spacing: -0.4px; color: #fff; }
+#s-loading .ld-sub { position: absolute; left: 0; top: 484px; width: 360px; text-align: center; font-weight: 400; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: rgba(255,255,255,0.72); }
+#s-loading .ld-track { position: absolute; left: 48px; top: 534px; width: 264px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+#s-loading .ld-fill { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; width: calc(var(--p) * 100%); background: linear-gradient(to right, #1158e8, #2f6bff 60%, #3ee6c1); }
+#s-loading .ld-card { position: absolute; left: 24px; top: 566px; width: 312px; padding: 18px 20px; border-radius: 24px; background: #fff; box-shadow: 0 8px 24px rgba(26,51,128,0.1); display: flex; flex-direction: column; }
+#s-loading .ld-row { display: flex; align-items: center; gap: 14px; height: 48px; }
+#s-loading .ld-line { height: 1px; background: #edf1f9; }
+#s-loading .ld-status { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; }
+#s-loading .ld-status::before { content: ""; position: absolute; left: 1.5px; top: 1.5px; width: 23px; height: 23px; border-radius: 50%; border: 3px solid #dce8ff; box-sizing: border-box; }
+#s-loading .ld-status .done-mark { position: absolute; display: block; }
+#s-loading .ld-status .ic-full { left: 0; top: 0; width: 26px; height: 26px; }
+#s-loading .ld-status .ic-circle { left: 0; top: 0; width: 26px; height: 26px; }
+#s-loading .ld-status .ic-check { left: 5.7px; top: 7.2px; width: 14.6px; height: 11.6px; }
+#s-loading .ld-label { flex: 1 0 0; min-width: 1px; font-weight: 700; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: #8a90a0; }
+#s-loading .ld-done { flex: none; font-weight: 700; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: #1158e8; white-space: nowrap; }
+</style>
+<section class="scr" id="s-loading" data-screen="loading">
+  <img class="ld-bg" src="assets/loading/hero-bg.svg" alt="" aria-hidden="true">
+  <p class="ld-time">9:41</p>
+  <i class="ld-sig" style="left:282px;top:24px;height:4px"></i>
+  <i class="ld-sig" style="left:287px;top:22px;height:6px"></i>
+  <i class="ld-sig" style="left:292px;top:20px;height:8px"></i>
+  <i class="ld-sig" style="left:297px;top:18px;height:10px"></i>
+  <i class="ld-batt"></i><i class="ld-batt-lv"></i>
+  <div class="ld-book" data-a="float"><canvas class="ld-book-motion" role="img" aria-label="펼쳐지는 책"></canvas></div>
+  <svg class="ld-star" data-loop="twinkle" viewBox="0 0 79 80" aria-hidden="true">
+    <defs><linearGradient id="ld-star-g" x1="0" y1="0" x2="48.1779" y2="53.894" gradientUnits="userSpaceOnUse"><stop stop-color="#1158E8"/><stop offset="0.6" stop-color="#2F6BFF"/><stop offset="1" stop-color="#3EE6C1"/></linearGradient></defs>
+    <path d="M64.8898 42.4299C60.2656 43.8246 56.0304 46.1346 52.2273 49.2727C48.4891 52.389 45.4423 56.4642 43.0654 61.4982C40.7533 66.5541 39.5433 72.7213 39.5433 80C39.5433 72.7213 38.398 66.5541 36.0211 61.4982C33.6658 56.4642 30.5974 52.389 26.8376 49.2727C23.0777 46.1346 18.8857 43.8246 14.1535 42.4299C9.42127 41.0352 4.73222 40.2289 0 40.1417C4.73222 40.0545 9.42127 39.2482 14.1535 37.8099C18.8857 36.3498 23.0777 34.018 26.8376 30.8363C30.5974 27.6546 33.6658 23.5576 36.0211 18.5018C38.398 13.4677 39.5433 7.27867 39.5433 0C39.5433 7.27867 40.7533 13.4677 43.0654 18.5018C45.4423 23.5576 48.4891 27.6328 52.2273 30.7492C56.0304 33.8655 60.2656 36.1754 64.8898 37.6573C69.5788 39.1174 74.2678 39.9238 79 40.0109C74.2678 40.1853 69.5788 41.0352 64.8898 42.4299Z" fill="url(#ld-star-g)"/>
+  </svg>
+  <p class="ld-pct" data-a="up"><span data-pct>72</span>%</p>
+  <h1 class="ld-title" data-a="up">맞춤 코스를 만들고 있어요</h1>
+  <p class="ld-sub" data-a="up">잠시만 기다려 주세요</p>
+  <div class="ld-track"><div class="ld-fill" data-a="progress" style="--p:0.72"></div></div>
+  <div class="ld-card">
+    <div class="ld-row" data-a="up" data-step>
+      <span class="ld-status"><img class="done-mark ic-full" src="assets/loading/status-done.svg" alt=""></span>
+      <p class="ld-label">목적</p>
+      <span class="ld-done done-mark">완료</span>
+    </div>
+    <div class="ld-line"></div>
+    <div class="ld-row" data-a="up" data-step>
+      <span class="ld-status"><img class="done-mark ic-full" src="assets/loading/status-done.svg" alt=""></span>
+      <p class="ld-label">상황</p>
+      <span class="ld-done done-mark">완료</span>
+    </div>
+    <div class="ld-line"></div>
+    <div class="ld-row" data-a="up" data-step>
+      <span class="ld-status"><img class="done-mark ic-circle" src="assets/loading/done-circle.svg" alt=""><img class="done-mark ic-check" src="assets/loading/done-check.svg" alt=""></span>
+      <p class="ld-label">톤</p>
+      <span class="ld-done done-mark">완료</span>
+    </div>
+  </div>
+  <i class="ld-home"></i>
+</section>
+<!-- course -->
+<style>
+#s-course { background: #f7faff; color: #0e1a2b; }
+#s-course .abs { position: absolute; }
+#s-course .outfit { font-family: "Outfit", "Pretendard", sans-serif; }
+#s-course .hero { left: 0; top: 0; width: 360px; height: 324px; overflow: hidden; background: #0b1b6b; border-radius: 0 0 32px 32px; }
+#s-course .hero-photo { left: -69px; top: -8px; width: 499px; height: 332px; object-fit: cover; }
+#s-course .hero-grad { left: 1px; bottom: 0; width: 359px; height: 324px; background: linear-gradient(to bottom, rgba(11,27,107,0), #0b1b6b); }
+#s-course .sb-time { left: 26px; top: 14px; font-weight: 600; font-size: 15px; line-height: normal; color: #fff; }
+#s-course .sig { background: #fff; width: 3px; border-radius: 1px; }
+#s-course .bat { left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #fff; border-radius: 4px; opacity: .9; }
+#s-course .bat-lv { left: 312px; top: 20px; width: 18px; height: 8px; background: #fff; border-radius: 2px; }
+#s-course .back { left: 14px; top: 48px; width: 24px; height: 24px; }
+#s-course .back img { display: block; width: 24px; height: 24px; }
+#s-course .eyebrow { left: 24px; top: 112px; font-weight: 600; font-size: 12px; line-height: normal; letter-spacing: 1.2px; color: #3ee6c1; white-space: nowrap; }
+#s-course .title { left: 24px; top: 134px; font-weight: 700; font-size: 24px; line-height: 1.4; letter-spacing: -0.72px; color: #fff; white-space: nowrap; }
+#s-course .home { left: 113px; top: 766px; width: 134px; height: 5px; background: #0e1a2b; border-radius: 3px; }
+
+#s-course .card { position: absolute; left: 24px; width: 312px; background: #fff; border-radius: 24px; overflow: hidden; text-align: left; }
+#s-course .card::after { content: ""; position: absolute; inset: 0; border-radius: 24px; border: 1.5px solid transparent; pointer-events: none; }
+#s-course .card.on::after { border-color: #1158e8; }
+#s-course .card-main { top: 212px; height: 268px; box-shadow: 0 10px 24px rgba(0,149,255,.1); }
+#s-course .card-sm { height: 68px; box-shadow: 0 2px 8px rgba(10,26,51,.04); }
+#s-course .banner { left: 0; top: 0; width: 312px; height: 112px; overflow: hidden; background-image: linear-gradient(160.25deg, #1158e8 0%, #2f6bff 60%, #3ee6c1 100%); }
+#s-course .wordmark { left: 16px; top: 46px; font-weight: 800; font-size: 64px; line-height: normal; letter-spacing: -1.92px; color: #fff; opacity: .18; white-space: nowrap; }
+#s-course .badge { left: 236px; top: 28px; width: 56px; height: 56px; }
+#s-course .badge img { position: absolute; left: 6.7%; top: 2.76%; width: 86.6%; height: 94.48%; display: block; }
+#s-course .lvl { left: 236px; top: 44px; width: 56px; text-align: center; font-weight: 700; font-size: 18px; line-height: normal; color: #1158e8; }
+#s-course .pill { left: 16px; top: 16px; width: 78px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.3); }
+#s-course .pill p { position: absolute; left: 0; top: 4px; width: 78px; text-align: center; font-weight: 700; font-size: 12px; line-height: normal; letter-spacing: -0.24px; color: #fff; }
+#s-course .c-name { left: 18px; top: 128px; font-weight: 700; font-size: 20px; line-height: normal; letter-spacing: -0.4px; white-space: nowrap; }
+#s-course .c-desc { left: 18px; top: 160px; font-weight: 400; font-size: 13px; line-height: 1.5; letter-spacing: -0.26px; color: #6b7280; white-space: nowrap; }
+#s-course .rule { left: 18px; top: 212px; width: 276px; height: 1px; background: #edf1f9; }
+#s-course .stats { left: 18px; top: 221px; display: flex; gap: 56px; align-items: center; text-align: center; }
+#s-course .stat { display: flex; flex-direction: column; gap: 2px; line-height: normal; }
+#s-course .stat:first-child { gap: 1px; width: 55px; }
+#s-course .stat:nth-child(2) { width: 54px; }
+#s-course .stat:nth-child(3) { width: 55px; }
+#s-course .stat b { font-weight: 700; font-size: 15px; color: #0e1a2b; }
+#s-course .stat span { font-weight: 400; font-size: 11px; letter-spacing: -0.22px; color: #8a90a0; }
+#s-course .ico-box { left: 12px; top: 12px; width: 44px; height: 44px; border-radius: 12px; background: #edf1f9; }
+#s-course .ico-box img { position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; display: block; }
+#s-course .s-name { left: 68px; top: 14px; font-weight: 700; font-size: 15px; line-height: normal; letter-spacing: -0.3px; white-space: nowrap; }
+#s-course .s-desc { left: 68px; top: 37px; font-weight: 400; font-size: 12px; line-height: normal; letter-spacing: -0.24px; color: #8a90a0; white-space: nowrap; }
+#s-course .radio { width: 22px; height: 22px; }
+#s-course .radio img { position: absolute; display: block; }
+#s-course .radio .r-off, #s-course .radio .r-on { left: 0; top: 0; width: 22px; height: 22px; }
+#s-course .radio .r-chk { left: 4px; top: 4px; width: 14px; height: 14px; }
+#s-course .radio .r-on, #s-course .radio .r-chk { opacity: 0; }
+#s-course .card.on .radio .r-on, #s-course .card.on .radio .r-chk { opacity: 1; }
+#s-course .card.on .radio .r-off { opacity: 0; }
+#s-course .radio-main { left: 274px; top: 128px; }
+#s-course .radio-sm { left: 276px; top: 23px; }
+#s-course .hint { left: 0; top: 662px; width: 360px; text-align: center; font-weight: 400; font-size: 12px; line-height: normal; letter-spacing: -0.24px; color: #8a90a0; }
+#s-course .cta { left: 24px; top: 692px; width: 312px; height: 56px; border-radius: 999px; background: #1158e8; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); }
+</style>
+<section class="scr" id="s-course" data-screen="course">
+  <div class="abs hero" data-a="hero">
+    <img class="abs hero-photo" src="assets/course/hero-meeting.jpg" alt="">
+    <div class="abs hero-grad"></div>
+  </div>
+  <p class="abs sb-time outfit">9:41</p>
+  <div class="abs sig" style="left:282px;top:24px;height:4px"></div>
+  <div class="abs sig" style="left:287px;top:22px;height:6px"></div>
+  <div class="abs sig" style="left:292px;top:20px;height:8px"></div>
+  <div class="abs sig" style="left:297px;top:18px;height:10px"></div>
+  <div class="abs bat"></div>
+  <div class="abs bat-lv"></div>
+  <button class="abs back" data-back aria-label="뒤로"><img src="assets/course/back.svg" alt=""></button>
+  <p class="abs eyebrow mono" data-a="eyebrow">RECOMMENDED FOR YOU</p>
+  <h1 class="abs title" data-a="title"><span class="ln"><span>회원님께 맞는</span></span><span class="ln"><span>코스를 골라 봤어요</span></span></h1>
+
+  <div data-select="single">
+    <button class="card card-main on" data-opt data-a="up">
+      <div class="abs banner">
+        <p class="abs wordmark outfit">BUSINESS</p>
+        <div class="abs badge"><img src="assets/course/level-badge.svg" alt=""></div>
+        <p class="abs lvl outfit">B1</p>
+        <div class="abs pill"><p>추천 1순위</p></div>
+      </div>
+      <p class="abs c-name">비즈니스 미팅 영어</p>
+      <p class="abs c-desc">회의 진행부터 의견 조율까지,<br>미팅에서 바로 쓰는 표현을 익혀요</p>
+      <div class="abs rule"></div>
+      <div class="abs stats">
+        <div class="stat"><b class="outfit">12</b><span>Lessons</span></div>
+        <div class="stat"><b><span class="outfit" style="font-weight:700;font-size:15px;color:#0e1a2b;letter-spacing:0">15</span>분</b><span>하루 학습</span></div>
+        <div class="stat"><b>정중한</b><span>대화 톤</span></div>
+      </div>
+      <div class="abs radio radio-main">
+        <img class="r-off" src="assets/course/radio-off-1.svg" alt="">
+        <img class="r-on" src="assets/course/radio-on.svg" alt="">
+        <img class="r-chk" src="assets/course/check.svg" alt="">
+      </div>
+    </button>
+
+    <button class="card card-sm" style="top:496px" data-opt data-a="up">
+      <div class="abs ico-box"><img src="assets/course/icon-mail.svg" alt=""></div>
+      <p class="abs s-name">이메일 · 메신저 영어</p>
+      <p class="abs s-desc">짧고 명확하게, 업무 메시지 쓰기</p>
+      <div class="abs radio radio-sm">
+        <img class="r-off" src="assets/course/radio-off.svg" alt="">
+        <img class="r-on" src="assets/course/radio-on.svg" alt="">
+        <img class="r-chk" src="assets/course/check.svg" alt="">
+      </div>
+    </button>
+
+    <button class="card card-sm" style="top:576px" data-opt data-a="up">
+      <div class="abs ico-box"><img src="assets/course/icon-chat.svg" alt=""></div>
+      <p class="abs s-name">자신 있는 스몰토크</p>
+      <p class="abs s-desc">어색함 없이 대화를 여는 법</p>
+      <div class="abs radio radio-sm">
+        <img class="r-off" src="assets/course/radio-off.svg" alt="">
+        <img class="r-on" src="assets/course/radio-on.svg" alt="">
+        <img class="r-chk" src="assets/course/check.svg" alt="">
+      </div>
+    </button>
+  </div>
+
+  <p class="abs hint" data-a="up">코스는 나중에 학습 탭에서 언제든 바꿀 수 있어요</p>
+  <button class="abs cta" data-go="signup" data-a="up">이 코스로 시작하기</button>
+  <div class="abs home"></div>
+</section>
+<!-- signup -->
+<style>
+#s-signup { background: #fff; color: #0e1a2b; }
+#s-signup .abs { position: absolute; }
+#s-signup .sb-time { left: 26px; top: 14px; font-family: "Outfit", "Pretendard", sans-serif; font-weight: 600; font-size: 15px; line-height: normal; }
+#s-signup .sig { background: #0e1a2b; width: 3px; border-radius: 1px; }
+#s-signup .bat { left: 310px; top: 18px; width: 24px; height: 12px; border: 1px solid #0e1a2b; border-radius: 4px; opacity: .9; }
+#s-signup .bat-lv { left: 312px; top: 20px; width: 18px; height: 8px; background: #0e1a2b; border-radius: 2px; }
+#s-signup .home { left: 113px; top: 766px; width: 134px; height: 5px; background: #0e1a2b; border-radius: 3px; }
+#s-signup .back { left: 14px; top: 48px; width: 24px; height: 24px; }
+#s-signup .back img { display: block; width: 24px; height: 24px; }
+#s-signup .mark { left: 144px; top: 108px; width: 72px; height: 68px; }
+/* 체크 아이콘(Figma 2270:12366) 자리: 사용자 제공 원 아이콘 GIF(64프레임)의 배경을 뺀 프레임을 캔버스로 1회 재생.
+   마지막 장면(체크)이 원래 3D 체크 이미지와 같은 크기·위치(아이콘 상자 안 3.2~67.8, -0.4~65.3)에 오도록 배치 */
+#s-signup .mark .chk-motion { position: absolute; left: 1.74px; top: -2.12px; width: 69px; height: 70.5px; display: block; pointer-events: none; }
+#s-signup .center { left: 0; width: 360px; text-align: center; }
+#s-signup .kicker { top: 204px; font-weight: 700; font-size: 13px; line-height: normal; letter-spacing: -0.26px; color: #2f6bff; }
+#s-signup .title { top: 228px; font-weight: 700; font-size: 22px; line-height: 1.4; letter-spacing: -0.66px; }
+#s-signup .sub { top: 296px; font-weight: 400; font-size: 13px; line-height: normal; letter-spacing: -0.26px; color: #6b7280; }
+#s-signup .sns { left: 24px; width: 312px; height: 52px; border-radius: 12px; display: flex; gap: 10px; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; line-height: 1.3; letter-spacing: -0.3px; white-space: nowrap; }
+#s-signup .sns .logo { position: relative; width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; }
+#s-signup .sns .logo img { display: block; }
+#s-signup .kakao { top: 344px; background: #fee500; color: #0e1a2b; }
+#s-signup .kakao .logo img { width: 22px; height: 22px; flex: none; }
+#s-signup .naver { top: 406px; background: #03c75a; color: #fff; }
+#s-signup .naver .logo img, #s-signup .apple .logo img { width: 20px; height: 20px; }
+#s-signup .google { top: 468px; background: #fff; border: 1px solid #dde1e6; color: #0e1a2b; }
+#s-signup .google .logo img { position: absolute; left: 0; top: 0; width: 20.68px; height: 21.08px; }
+#s-signup .apple { top: 530px; background: #0e1a2b; color: #fff; }
+#s-signup .rule { top: 612px; width: 120px; height: 1px; background: #e3e8f2; }
+#s-signup .or { left: 144px; top: 603px; width: 72px; text-align: center; font-weight: 400; font-size: 12px; line-height: normal; letter-spacing: -0.24px; color: #9aa4b8; }
+#s-signup .email { top: 636px; font-weight: 700; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: #0e1a2b; }
+#s-signup .email span { text-decoration: underline; text-underline-position: from-font; }
+#s-signup .login { top: 740px; font-weight: 400; font-size: 13px; line-height: normal; letter-spacing: -0.26px; color: #999; white-space: pre-wrap; }
+#s-signup .login b { font-weight: 700; color: #222; text-decoration: underline; text-underline-position: from-font; text-decoration-skip-ink: none; }
+</style>
+<section class="scr" id="s-signup" data-screen="signup">
+  <p class="abs sb-time">9:41</p>
+  <div class="abs sig" style="left:282px;top:24px;height:4px"></div>
+  <div class="abs sig" style="left:287px;top:22px;height:6px"></div>
+  <div class="abs sig" style="left:292px;top:20px;height:8px"></div>
+  <div class="abs sig" style="left:297px;top:18px;height:10px"></div>
+  <div class="abs bat"></div>
+  <div class="abs bat-lv"></div>
+  <button class="abs back" data-back aria-label="뒤로"><img src="assets/signup/back.svg" alt=""></button>
+
+  <div class="abs mark" data-a="float">
+    <canvas class="chk-motion" role="img" aria-label="준비 완료 체크"></canvas>
+  </div>
+  <p class="abs center kicker" data-a="up">코스 준비 완료!</p>
+  <h1 class="abs center title" data-a="title"><span class="ln"><span>지금 바로 시작하려면</span></span><span class="ln"><span>먼저 계정이 필요해요!</span></span></h1>
+  <p class="abs center sub" data-a="up">‘비즈니스 미팅 영어’ 코스가 기다리고 있어요</p>
+
+  <button class="abs sns kakao" data-go="terms" data-a="up"><span class="logo"><img src="assets/signup/logo-kakao.svg" alt=""></span>카카오로 시작하기</button>
+  <button class="abs sns naver" data-go="terms" data-a="up"><span class="logo"><img src="assets/signup/logo-naver.svg" alt=""></span>네이버로 시작하기</button>
+  <button class="abs sns google" data-go="terms" data-a="up"><span class="logo"><img src="assets/signup/logo-google.svg" alt=""></span>구글로 시작하기</button>
+  <button class="abs sns apple" data-go="terms" data-a="up"><span class="logo"><img src="assets/signup/logo-apple.svg" alt=""></span>Apple로 시작하기</button>
+
+  <div class="abs rule" style="left:24px"></div>
+  <div class="abs rule" style="left:216px"></div>
+  <p class="abs or">또는</p>
+  <button class="abs center email" data-go="terms" data-a="up"><span>이메일로 시작하기</span></button>
+  <p class="abs center login">이미 회원이신가요? <b> 로그인</b></p>
+  <div class="abs home"></div>
+</section>
+<!-- terms -->
+<style>
+#s-terms { background: transparent; color: #0e1a2b; }
+#s-terms .abs { position: absolute; }
+#s-terms .dim { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: rgba(14,26,43,.55); }
+#s-terms .sheet { position: absolute; left: 0; bottom: 0; width: 360px; height: 518px; background: #fff; border-radius: 24px 24px 0 0; overflow: hidden; }
+#s-terms .handle { left: 156px; top: 10px; width: 48px; height: 4px; background: #dde1e6; border-radius: 2px; }
+#s-terms .title { left: 24px; top: 36px; font-weight: 700; font-size: 20px; line-height: 1.4; letter-spacing: -0.6px; white-space: nowrap; }
+
+/* 체크박스: Off = 테두리, On = Figma 숨김 레이어(rect 그라데이션 + 흰 체크) */
+#s-terms .cb { position: absolute; border: 1px solid #ccd4e0; }
+#s-terms .cb::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(135deg, #3ee6c1 0%, #2f6bff 40%, #6c9bff 80%, #d8f06a 100%); opacity: 0; }
+#s-terms .cb img { position: absolute; display: block; opacity: 0; }
+#s-terms .on .cb { border-color: transparent; }
+#s-terms .on .cb::before, #s-terms .on .cb img { opacity: 1; }
+
+#s-terms .all { left: 24px; top: 112px; width: 312px; height: 56px; border: 1.2px solid #2f6bff; border-radius: 14px; background: #eef4ff; overflow: hidden; text-align: left; }
+#s-terms .all .cb { left: 14.8px; top: 14.8px; width: 24px; height: 24px; border-radius: 7px; background: #fff; }
+#s-terms .all .cb img { left: 3.5px; top: 3.5px; width: 15px; height: 15px; }
+#s-terms .all p { position: absolute; left: 50.8px; top: 15.8px; font-weight: 700; font-size: 16px; line-height: normal; letter-spacing: -0.32px; white-space: nowrap; }
+
+#s-terms .term { left: 24px; width: 278px; height: 38px; text-align: left; }
+#s-terms .term .cb { left: 4px; top: 9px; width: 20px; height: 20px; border-radius: 6px; }
+#s-terms .term .cb img { left: 3px; top: 3px; width: 12px; height: 12px; }
+#s-terms .term p { position: absolute; left: 36px; top: 10px; font-weight: 500; font-size: 14px; line-height: normal; letter-spacing: -0.28px; color: #444; white-space: nowrap; }
+#s-terms .req { color: #0095ff; }
+#s-terms .opt { color: #999; }
+#s-terms .chev { left: 316px; width: 16px; height: 16px; display: block; }
+
+#s-terms .cta { left: 24px; top: 420px; width: 312px; height: 56px; border-radius: 999px; background: #3070f5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); transition: opacity .2s; }
+#s-terms .cta.is-disabled { opacity: .38; pointer-events: none; }
+#s-terms .home { left: 113px; top: 504px; width: 134px; height: 5px; background: #0e1a2b; border-radius: 3px; }
+</style>
+<section class="scr" id="s-terms" data-screen="terms">
+  <div class="dim" data-close></div>
+  <div class="sheet">
+    <div class="abs handle"></div>
+    <h2 class="abs title" data-a="title"><span class="ln"><span>원활한 서비스 이용을 위해</span></span><span class="ln"><span>약관에 동의해 주세요!</span></span></h2>
+
+    <button class="abs all" data-all data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p>전체 동의하기</p>
+    </button>
+
+    <button class="abs term" style="top:179px" data-term data-required data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p><span class="req">(필수)</span> 개인정보 수집 및 이용 동의</p>
+    </button>
+    <img class="abs chev" style="top:190px" src="assets/terms/chevron.svg" alt="">
+
+    <button class="abs term" style="top:221px" data-term data-required data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p><span class="req">(필수)</span> 서비스 이용약관 동의</p>
+    </button>
+    <img class="abs chev" style="top:232px" src="assets/terms/chevron.svg" alt="">
+
+    <button class="abs term" style="top:263px" data-term data-required data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p><span class="req">(필수)</span> 만 14세 이상입니다</p>
+    </button>
+
+    <button class="abs term" style="top:305px" data-term data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p><span class="opt">(선택)</span> 개인정보 마케팅 활용 동의</p>
+    </button>
+    <img class="abs chev" style="top:316px" src="assets/terms/chevron.svg" alt="">
+
+    <button class="abs term" style="top:347px" data-term data-a="up">
+      <span class="cb"><img src="assets/terms/check.svg" alt=""></span>
+      <p><span class="opt">(선택)</span> 광고성 정보 수신 동의</p>
+    </button>
+    <img class="abs chev" style="top:358px" src="assets/terms/chevron.svg" alt="">
+
+    <button class="abs cta is-disabled" data-cta data-go="lesson" data-a="up">가입하기</button>
+    <div class="abs home"></div>
+  </div>
+</section>
+<!-- lesson -->
+<style>
+#s-lesson { background: #fff; display: flex; flex-direction: column; color: #0b1530; }
+#s-lesson .ls-hero { position: relative; flex: 0 0 270px; height: 270px; margin-bottom: -28px; overflow: hidden; color: #fff; }
+#s-lesson .ls-hero-media { position: absolute; inset: 0; pointer-events: none; }
+#s-lesson .ls-hero-media img { position: absolute; display: block; object-fit: cover; }
+#s-lesson .ls-hero-bg { inset: 0; width: 100%; height: 100%; }
+#s-lesson .ls-hero-tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,27,107,.25) 0%, rgba(11,27,107,.92) 100%), linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,.25)); }
+#s-lesson .ls-hero-photo { left: 50%; top: calc(50% + 0.5px); width: 564px; height: 317px; transform: translate(-50%, -50%); }
+#s-lesson .ls-hero-fade { position: absolute; bottom: 0; left: calc(50% + 0.5px); width: 359px; height: 316px; transform: translateX(-50%); background: linear-gradient(180deg, rgba(14,26,43,0) 0%, #0e1a2b 100%); }
+#s-lesson .ls-top { position: relative; }
+#s-lesson .ls-status { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 44px; }
+#s-lesson .ls-time { font-weight: 600; font-size: 17px; line-height: 1.5; letter-spacing: -0.34px; }
+#s-lesson .ls-dev { display: flex; gap: 7px; align-items: center; }
+#s-lesson .ls-sig { display: flex; gap: 2px; align-items: flex-end; height: 12px; width: 19px; }
+#s-lesson .ls-sig i { width: 3px; border-radius: 4px; background: #fff; }
+#s-lesson .ls-wifi { width: 17px; height: 12px; display: block; }
+#s-lesson .ls-bat { position: relative; width: 27px; height: 13px; }
+#s-lesson .ls-bat b { position: absolute; left: 0; top: 0; width: 25px; height: 13px; border: 1px solid #fff; border-radius: 4px; padding: 2px; display: flex; }
+#s-lesson .ls-bat b::after { content: ""; width: 19px; height: 7px; border-radius: 2px; background: #fff; }
+#s-lesson .ls-bat s { position: absolute; left: 25.5px; top: 4.25px; width: 1.5px; height: 4.5px; background: #fff; opacity: .4; border-radius: 0 1px 1px 0; }
+#s-lesson .ls-bar { height: 52px; display: flex; gap: 4px; align-items: center; padding: 0 12px; }
+#s-lesson .ls-close { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex: none; }
+#s-lesson .ls-close img { width: 24px; height: 24px; display: block; }
+#s-lesson .ls-bar-title { flex: 1; text-align: center; font-weight: 600; font-size: 16px; line-height: 1.4; letter-spacing: -0.32px; }
+#s-lesson .ls-bar-r { width: 56px; height: 40px; flex: none; }
+#s-lesson .ls-hcontent { position: relative; height: 168px; padding: 32px 24px 48px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+#s-lesson .ls-h1 { font-weight: 700; font-size: 28px; line-height: 1.2; letter-spacing: -0.56px; }
+#s-lesson .ls-sub { font-weight: 500; font-size: 15px; line-height: 1.4; letter-spacing: -0.3px; opacity: .85; }
+
+#s-lesson .ls-sheet { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #fff; border-radius: 32px 32px 0 0; padding-top: 28px; }
+#s-lesson .ls-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 24px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+#s-lesson .ls-body::-webkit-scrollbar { display: none; }
+#s-lesson .ls-body > * { flex: none; }
+#s-lesson .ls-mission { background: rgba(255,255,255,.82); border-radius: 20px; padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+#s-lesson .ls-mhead { display: flex; gap: 8px; align-items: center; }
+#s-lesson .ls-dot { width: 32px; height: 32px; border-radius: 999px; background: #ef5a5a; display: flex; align-items: center; justify-content: center; flex: none; }
+#s-lesson .ls-dot img { width: 16px; height: 16px; display: block; }
+#s-lesson .ls-cap { font-weight: 500; font-size: 12px; line-height: 1.6; letter-spacing: -0.24px; }
+#s-lesson .ls-mtext { font-weight: 600; font-size: 15px; line-height: 1.6; letter-spacing: -0.3px; }
+#s-lesson .ls-key { background: #edf3ff; border: 1px solid rgba(255,255,255,.85); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+#s-lesson .ls-keyp { font-weight: 700; font-size: 22px; line-height: 1.4; letter-spacing: -0.44px; }
+#s-lesson .ls-keyp em { font-style: normal; color: #3070f5; }
+#s-lesson .ls-keyko { font-weight: 500; font-size: 14px; line-height: 1.6; letter-spacing: -0.28px; color: #4a5570; }
+#s-lesson .ls-roles { display: flex; gap: 8px; }
+#s-lesson .ls-role { flex: 1 1 0; min-width: 0; background: #f4f6fa; border-radius: 16px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+#s-lesson .ls-role .ls-dot { background: #1158e8; }
+#s-lesson .ls-role + .ls-role .ls-dot { background: #30b49d; }
+#s-lesson .ls-rname { font-weight: 600; font-size: 14px; line-height: 1.6; letter-spacing: -0.28px; white-space: nowrap; }
+#s-lesson .ls-rdesc { font-size: 12px; line-height: 1.6; letter-spacing: -0.24px; color: #6e7891; white-space: nowrap; }
+#s-lesson .ls-tip { padding: 0 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 8px; }
+#s-lesson .ls-tiph { display: flex; gap: 6px; align-items: center; }
+#s-lesson .ls-tipdot { width: 28px; height: 28px; border-radius: 999px; background: #f5a524; display: flex; align-items: center; justify-content: center; }
+#s-lesson .ls-tipdot img { width: 14px; height: 14px; display: block; }
+#s-lesson .ls-tiph p { color: #111827; }
+#s-lesson .ls-tipt { font-size: 13px; line-height: 1.45; letter-spacing: -0.26px; color: #4d5770; }
+
+#s-lesson .ls-foot { flex: none; padding: 12px 24px 8px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+#s-lesson .ls-mode { width: 100%; background: #f4f6fa; border-radius: 16px; padding: 4px; display: flex; gap: 4px; }
+#s-lesson .ls-mode button { flex: 1 1 0; height: 40px; border-radius: 12px; display: flex; gap: 6px; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; line-height: 1.6; letter-spacing: -0.28px; color: #6e7891; }
+#s-lesson .ls-mode button img { width: 16px; height: 16px; display: block; }
+#s-lesson .ls-mode button.on { background: #fff; color: #0b1530; }
+#s-lesson .ls-cta { width: 100%; height: 56px; border-radius: 999px; background: #1158e8; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 10px 11px rgba(63,63,63,.2)); }
+#s-lesson .ls-home { flex: none; height: 34px; display: flex; align-items: center; justify-content: center; }
+#s-lesson .ls-home i { width: 134px; height: 5px; border-radius: 999px; background: #0b1530; }
+</style>
+<section class="scr" id="s-lesson" data-screen="lesson">
+  <div class="ls-hero" data-a="hero">
+    <div class="ls-hero-media" aria-hidden="true">
+      <img class="ls-hero-bg" src="assets/lesson/hero-bg.jpg" alt="">
+      <div class="ls-hero-tint"></div>
+      <img class="ls-hero-photo" src="assets/lesson/hero-photo.jpg" alt="">
+      <div class="ls-hero-fade"></div>
+    </div>
+    <div class="ls-top">
+      <div class="ls-status">
+        <span class="ls-time">9:41</span>
+        <span class="ls-dev">
+          <span class="ls-sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
+          <img class="ls-wifi" src="assets/lesson/wifi.svg" alt="">
+          <span class="ls-bat"><b></b><s></s></span>
+        </span>
+      </div>
+      <div class="ls-bar">
+        <button class="ls-close" data-back aria-label="닫기"><img src="assets/lesson/icon-close.svg" alt=""></button>
+        <p class="ls-bar-title">샘플 체험</p>
+        <span class="ls-bar-r"></span>
+      </div>
+    </div>
+    <div class="ls-hcontent">
+      <h1 class="ls-h1" data-a="title"><span class="ln"><span>서류 요청하기</span></span></h1>
+      <p class="ls-sub" data-a="up">업무에 필요한 서류를 정중하게<br>요청하는 표현을 익혀요.</p>
+    </div>
+  </div>
+
+  <div class="ls-sheet">
+    <div class="ls-body">
+      <div class="ls-mission" data-a="up">
+        <div class="ls-mhead">
+          <span class="ls-dot"><img src="assets/lesson/icon-target.svg" alt=""></span>
+          <p class="ls-cap" style="color:#ef5a5a">Mission</p>
+        </div>
+        <p class="ls-mtext">협력사 담당자에게 통관 서류를 요청해 보세요.</p>
+      </div>
+      <div class="ls-key" data-a="up">
+        <p class="ls-cap" style="color:#1158e8">Key Pattern</p>
+        <p class="ls-keyp">Could you send over <em>[서류]</em>?</p>
+        <p class="ls-keyko">[서류]를 보내주시겠어요?</p>
+      </div>
+      <div class="ls-roles">
+        <div class="ls-role" data-a="up">
+          <span class="ls-dot"><img src="assets/lesson/icon-user.svg" alt=""></span>
+          <div><p class="ls-rname">나</p><p class="ls-rdesc">프로젝트 매니저</p></div>
+        </div>
+        <div class="ls-role" data-a="up">
+          <span class="ls-dot"><img src="assets/lesson/icon-chat.svg" alt=""></span>
+          <div><p class="ls-rname">Alex</p><p class="ls-rdesc">협력사 담당자</p></div>
+        </div>
+      </div>
+      <div class="ls-tip" data-a="up">
+        <div class="ls-tiph">
+          <span class="ls-tipdot"><img src="assets/lesson/icon-bulb.svg" alt=""></span>
+          <p class="ls-cap">Tip</p>
+        </div>
+        <p class="ls-tipt">Can you ~?보다 Could you ~ 가 한층 정중하게 들려요.</p>
+      </div>
+    </div>
+    <div class="ls-foot">
+      <div class="ls-mode" data-select="single" data-a="up">
+        <button data-opt><img src="assets/lesson/icon-keyboard.svg" alt="">타이핑</button>
+        <button data-opt class="on"><img src="assets/lesson/icon-mic.svg" alt="">레코딩</button>
+      </div>
+      <button class="ls-cta" data-go="chat" data-a="up">시작하기</button>
+    </div>
+    <div class="ls-home"><i></i></div>
+  </div>
+</section>
+<!-- chat -->
+<style>
+#s-chat { background: #fff; display: flex; flex-direction: column; color: #0e1a2b; }
+#s-chat .ct-status { flex: none; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 44px; }
+#s-chat .ct-time { font-weight: 600; font-size: 17px; line-height: 1.5; letter-spacing: -0.34px; color: #111827; }
+#s-chat .ct-dev { display: flex; gap: 7px; align-items: center; }
+#s-chat .ct-sig { display: flex; gap: 2px; align-items: flex-end; height: 12px; width: 19px; }
+#s-chat .ct-sig i { width: 3px; border-radius: 4px; background: #0f172a; }
+#s-chat .ct-wifi { width: 17px; height: 12px; display: block; }
+#s-chat .ct-bat { position: relative; width: 27px; height: 13px; }
+#s-chat .ct-bat b { position: absolute; left: 0; top: 0; width: 25px; height: 13px; border: 1px solid #0f172a; border-radius: 4px; padding: 2px; display: flex; }
+#s-chat .ct-bat b::after { content: ""; width: 19px; height: 7px; border-radius: 2px; background: #0f172a; }
+#s-chat .ct-bat s { position: absolute; left: 25.5px; top: 4.25px; width: 1.5px; height: 4.5px; background: #0f172a; opacity: .4; border-radius: 0 1px 1px 0; }
+
+#s-chat .ct-header { flex: none; height: 64px; display: flex; gap: 8px; align-items: center; padding: 0 60px 0 16px; }
+#s-chat .ct-back { width: 36px; height: 36px; flex: none; border-radius: 999px; background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 9px rgba(20,46,102,.06)); }
+#s-chat .ct-back img { width: 20px; height: 20px; display: block; }
+#s-chat .ct-title { flex: 1; text-align: center; font-weight: 600; font-size: 18px; line-height: 1.4; letter-spacing: -0.36px; }
+
+#s-chat .chat-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 16px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+#s-chat .chat-body::-webkit-scrollbar { display: none; }
+#s-chat .chat-body > * { flex: none; }
+#s-chat .ct-steps { height: 48px; padding: 4px; gap: 4px; border-radius: 999px; background: #eff4f9; display: flex; }
+#s-chat .ct-step { flex: 1 1 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; line-height: 1.3; letter-spacing: -0.24px; color: #4d5770; white-space: nowrap; }
+#s-chat .ct-step.on { background: #fff; color: #2158dd; filter: drop-shadow(0 4px 8px rgba(20,46,102,.06)); }
+#s-chat .ct-task { width: 328px; background: #fff; border-radius: 16px; padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; filter: drop-shadow(0 4px 8px rgba(20,46,102,.06)); }
+#s-chat .ct-task-h { display: flex; align-items: center; justify-content: space-between; }
+#s-chat .ct-tag { background: #ffb917; border-radius: 999px; padding: 3px 6px; font-weight: 600; font-size: 10px; line-height: 1.35; color: #fff; text-transform: uppercase; }
+#s-chat .ct-task-h img { width: 20px; height: 20px; display: block; }
+#s-chat .ct-task-t { font-weight: 600; font-size: 12px; line-height: 16px; letter-spacing: -0.5px; }
+#s-chat .ct-turn { display: flex; }
+#s-chat .ct-turn[data-from="me"] { justify-content: flex-end; }
+#s-chat .ct-bubble { padding: 12px 16px; font-size: 15px; line-height: 1.5; letter-spacing: -0.45px; }
+#s-chat .ct-bubble p { width: 250px; }
+#s-chat .ct-turn[data-from="ai"] .ct-bubble { background: rgba(255,255,255,.82); border: 1px solid #e3eaf2; border-radius: 24px 24px 24px 8px; filter: drop-shadow(0 4px 8px rgba(20,46,102,.06)); }
+#s-chat .ct-turn[data-from="me"] .ct-bubble { background: #eff4f9; border-radius: 24px 24px 8px 24px; }
+#s-chat .ct-guide { font-weight: 600; font-size: 14px; line-height: 1.4; letter-spacing: -0.28px; color: #4d5770; text-align: center; }
+#s-chat .ct-target { width: 318px; background: #fff; border: 1.5px solid #2f6bff; border-radius: 24px 24px 8px 24px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 8px 10px rgba(0,149,255,.1)); }
+#s-chat .ct-en { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; font-size: 20px; line-height: 1.5; letter-spacing: -0.4px; white-space: nowrap; }
+#s-chat .ct-blank { height: 40px; min-width: 56px; padding: 0 14px; border-radius: 12px; background: #eff4f9; color: #4d5770; display: flex; align-items: center; justify-content: center; white-space: pre; }
+#s-chat .ct-blank.is-focus { background: #fff; border: 1.5px solid #3070f5; }
+#s-chat .ct-ko { width: 180px; font-size: 13px; line-height: 1.45; letter-spacing: -0.26px; color: #4d5770; opacity: .85; }
+
+#s-chat .ct-panel { flex: none; position: relative; z-index: 1; background: #fff; border-radius: 28px 28px 0 0; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; filter: drop-shadow(0 12px 16px rgba(20,46,102,.14)); }
+#s-chat .ct-panel-t { font-size: 13px; line-height: 1.45; letter-spacing: -0.26px; color: #4d5770; white-space: nowrap; }
+#s-chat .ct-row { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+#s-chat .ct-side { width: 44px; height: 44px; border-radius: 999px; background: #eff4f9; display: flex; align-items: center; justify-content: center; }
+#s-chat .ct-side img { width: 22px; height: 22px; display: block; }
+#s-chat .ct-mic { position: relative; width: 72px; height: 72px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1158e8 0%, #2f6bff 40.6%, #3ee6c1 100%); box-shadow: 0 10px 22px rgba(63,63,63,.2); } /* drop-shadow(필터) 대신 box-shadow: 안쪽이 움직여도 그림자를 다시 그리지 않음 */
+#s-chat .ct-mic img { position: relative; z-index: 2; width: 32px; height: 32px; display: block; }
+/* 그라데이션이 가만히 있어도 계속 흐름 (Figma 2270:11165 main, #1158E8 → #2F6BFF → #3EE6C1).
+   ① 같은 그라데이션 판을 6초에 한 바퀴씩 천천히 돌려 민트빛이 버튼 둘레를 따라 돌고
+   ② 그 위로 옅은 민트 빛망울이 버튼 안을 천천히 오간다. transform만 움직여 다시 그리지 않음. 버튼 밖은 잘라냄 */
+#s-chat .ct-mic-flow { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 1; }
+#s-chat .ct-mic-flow::before { content: ""; position: absolute; inset: -30%; background: linear-gradient(135deg, #1158e8 0%, #2f6bff 40.6%, #3ee6c1 100%); animation: ct-mic-spin 6s linear infinite; will-change: transform; }
+#s-chat .ct-mic-flow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle, rgba(140,255,228,.55) 0%, rgba(62,230,193,.22) 45%, rgba(62,230,193,0) 70%); animation: ct-mic-glow 4.2s ease-in-out infinite alternate; will-change: transform; }
+@keyframes ct-mic-spin { to { transform: rotate(360deg); } }
+@keyframes ct-mic-glow {
+  0% { transform: translate(12px, 14px) scale(0.9); }
+  50% { transform: translate(-14px, 4px) scale(1.15); }
+  100% { transform: translate(6px, -14px) scale(0.95); }
+}
+#s-chat:not(.is-active) .ct-mic-flow::before, #s-chat:not(.is-active) .ct-mic-flow::after { animation-play-state: paused; }
+/* 녹음 중 퍼지는 링: 그림자 대신 별도 링을 키우고 흐리게 해서(transform·opacity) 끊김 없이 */
+#s-chat .ct-mic-ring { position: absolute; inset: 0; border-radius: 999px; border: 2px solid rgba(47,107,255,.55); pointer-events: none; opacity: 0; z-index: 0; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { #s-chat .ct-mic-flow::before, #s-chat .ct-mic-flow::after { animation: none; } }
+#s-chat .ct-bottom { flex: none; position: relative; z-index: 1; background: #fff; padding: 4px 16px 24px; }
+#s-chat .ct-next { width: 100%; height: 56px; border-radius: 999px; background: #edf3ff; color: #3070f5; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -0.32px; display: flex; align-items: center; justify-content: center; }
+</style>
+<section class="scr" id="s-chat" data-screen="chat">
+  <div class="ct-status">
+    <span class="ct-time">9:41</span>
+    <span class="ct-dev">
+      <span class="ct-sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
+      <img class="ct-wifi" src="assets/chat/wifi.svg" alt="">
+      <span class="ct-bat"><b></b><s></s></span>
+    </span>
+  </div>
+  <header class="ct-header">
+    <button class="ct-back" data-back aria-label="뒤로"><img src="assets/chat/icon-back.svg" alt=""></button>
+    <p class="ct-title">합의 시작하기</p>
+  </header>
+
+  <div class="chat-body">
+    <nav class="ct-steps" data-a="up">
+      <span class="ct-step on">가이드챗</span>
+      <span class="ct-step">패턴 확인</span>
+      <span class="ct-step">예문 확인</span>
+      <span class="ct-step">센텐스 빌딩</span>
+    </nav>
+    <div class="ct-task" data-a="up">
+      <div class="ct-task-h"><span class="ct-tag">Task</span><img src="assets/chat/icon-chevron-up.svg" alt=""></div>
+      <p class="ct-task-t">팀원에게 일정을 확인하고, 먼저 정해야 할 항목을 제안해 보세요.</p>
+    </div>
+    <div class="ct-turn" data-msg data-from="ai">
+      <div class="ct-bubble"><p>Okay, what are the key milestones?</p></div>
+    </div>
+    <div class="ct-turn" data-msg data-from="me">
+      <div class="ct-bubble"><p>The first milestone is the design phase in month one.</p></div>
+    </div>
+    <p class="ct-guide" data-msg data-from="ai">빈칸을 채워 아래 문장을 완성해 보세요.</p>
+    <div class="ct-turn" data-msg data-from="me">
+      <div class="ct-target">
+        <div class="ct-en">
+          <span class="ct-blank is-focus">|</span>
+          <span>the design deadline</span>
+          <span class="ct-blank">          </span>
+          <span>one week.</span>
+        </div>
+        <p class="ct-ko">디자인 마감을 일주일 뒤로 미루시죠.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ct-panel">
+    <p class="ct-panel-t">문장 전체를 말해 보세요</p>
+    <div class="ct-row">
+      <button class="ct-side" aria-label="힌트"><img src="assets/chat/icon-hint.svg" alt=""></button>
+      <button class="ct-mic" data-mic aria-label="녹음"><span class="ct-mic-ring" aria-hidden="true"></span><span class="ct-mic-ring" aria-hidden="true"></span><span class="ct-mic-flow" aria-hidden="true"></span><img src="assets/chat/icon-mic.svg" alt=""></button>
+      <button class="ct-side" aria-label="키보드 입력"><img src="assets/chat/icon-keyboard.svg" alt=""></button>
+    </div>
+  </div>
+  <div class="ct-bottom">
+    <button class="ct-next">다음으로</button>
+  </div>
+</section>
+        <div class="wipe" id="wipe" aria-hidden="true"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

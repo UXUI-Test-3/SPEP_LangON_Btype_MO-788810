@@ -1,0 +1,25 @@
+<svg width="72" height="73" viewBox="0 0 72 73" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_2312_3853)">
+<rect x="16" y="10.3636" width="38" height="38" rx="19" fill="url(#paint0_linear_2312_3853)"/>
+<path d="M34.3948 25.4904C34.3948 27.1435 33.0546 28.4836 31.4015 28.4836C29.7483 28.4836 28.4082 27.1435 28.4082 25.4904C28.4082 23.8372 29.7483 22.4971 31.4015 22.4971C33.0546 22.4971 34.3948 23.8372 34.3948 25.4904Z" stroke-width="1.79597" stroke="white"/>
+<path d="M42.3775 26.4882C42.3775 27.8658 41.2607 28.9826 39.8831 28.9826C38.5055 28.9826 37.3887 27.8658 37.3887 26.4882C37.3887 25.1106 38.5055 23.9938 39.8831 23.9938C41.2607 23.9938 42.3775 25.1106 42.3775 26.4882Z" stroke-width="1.79597" stroke="white"/>
+<path d="M25.9141 36.4658C26.5127 33.4725 28.7078 31.477 31.4018 31.477C34.0957 31.477 36.2908 33.4725 36.8895 36.4658M37.3883 31.7763C38.1865 31.477 38.9848 31.3772 39.8827 31.3772C42.1776 31.3772 44.0733 33.0734 44.672 35.9669" stroke-width="1.79597" stroke-linecap="round" stroke="white"/>
+</g>
+<defs>
+<filter id="filter0_d_2312_3853" x="-1.27273" y="1.04904e-05" width="72.5455" height="72.5455" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="6.90909"/>
+<feGaussianBlur stdDeviation="8.63636"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0.584314 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2312_3853"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2312_3853" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_2312_3853" x1="26.5556" y1="15.9053" x2="48.9861" y2="46.5164" gradientUnits="userSpaceOnUse">
+<stop stop-color="#19D3C5"/>
+<stop offset="0.416604" stop-color="#0095FF"/>
+<stop offset="0.732177" stop-color="#6B9AFE"/>
+<stop offset="1" stop-color="#DCF17E"/>
+</linearGradient>
+</defs>
+</svg>

@@ -1,0 +1,179 @@
+/* 프로토타입 셸: 화면 밖 무대, 기기 프레임, 흐름 패널 */
+:root {
+  --navy: #0b1b6b;
+  --navy-deep: #060f45;
+  --blue: #1158e8;
+  --glow: #2f6bff;
+  --mint: #3ee6c1;
+  --ink: #0e1630;
+  --line: rgba(255, 255, 255, 0.12);
+  --muted: rgba(255, 255, 255, 0.56);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.app {
+  min-height: 100vh;
+  background: var(--navy-deep);
+  color: #fff;
+  overflow: hidden;
+}
+body.app::before {
+  content: "";
+  position: fixed;
+  inset: -20% -10% auto auto;
+  width: 70vw;
+  height: 70vw;
+  border-radius: 50%;
+  background: var(--glow);
+  opacity: 0.32;
+  filter: blur(160px);
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) auto;
+  gap: 64px;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* 기기 */
+.phone {
+  position: relative;
+  width: 384px;
+  height: 804px;
+  padding: 12px;
+  border-radius: 56px;
+  background: #05091f;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 40px 120px rgba(0, 0, 0, 0.5);
+  transform-origin: center center;
+}
+.phone .device {
+  border-radius: 44px;
+  isolation: isolate;
+}
+.scr { visibility: hidden; pointer-events: none; }
+.scr.is-active, .scr.is-leaving { visibility: visible; }
+.scr.is-active { pointer-events: auto; }
+.scr.is-leaving { pointer-events: none; }
+.scr[data-screen="terms"] { z-index: 20; }
+
+/* 눌림·선택 피드백 */
+.scr [data-opt], .scr [data-go], .scr [data-back], .scr [data-term], .scr [data-all], .scr [data-mic] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scr [data-cta].is-disabled { pointer-events: none; }
+.scr :focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+
+/* 흐름 패널 */
+.flow { display: flex; flex-direction: column; gap: 24px; }
+.flow__brand { display: flex; flex-direction: column; gap: 8px; }
+.flow__eyebrow {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mint);
+}
+.flow__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.48px;
+}
+.flow__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.flow__item button {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: -0.28px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.flow__item button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.flow__item .no {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.flow__item.is-current button { background: rgba(17, 88, 232, 0.32); color: #fff; }
+.flow__item.is-current .no { color: var(--mint); }
+.flow__actions { display: flex; gap: 8px; }
+.flow__btn {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: -0.26px;
+  cursor: pointer;
+}
+.flow__btn:hover { background: rgba(255, 255, 255, 0.08); }
+.flow__hint { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); letter-spacing: -0.24px; }
+
+/* 원형 전환 덮개 (어제 랜딩의 원 확장과 같은 방식) */
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--navy);
+  pointer-events: none;
+  clip-path: circle(0px at 50% 50%);
+  visibility: hidden;
+}
+.wipe::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  background: var(--glow);
+  opacity: 0.8;
+  filter: blur(120px);
+}
+
+/* 채팅 타이핑 점 */
+.typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f1f4fa;
+}
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #9aa6bf; }
+
+@media (max-width: 760px) {
+  body.app { overflow: auto; }
+  .stage { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
+  .flow { order: 2; width: 100%; max-width: 384px; }
+  .flow__list { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
