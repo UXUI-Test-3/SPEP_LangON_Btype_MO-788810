@@ -273,12 +273,12 @@
   }
 
   /* ---------- 스플래시 로고 모션 ----------
-   * 사용자가 준 로고 영상(64프레임 · 80ms)을 배경을 뺀 프레임(assets/splash/logo-motion)으로 캔버스에 1회 재생한다.
+   * 사용자가 준 로고 GIF(64프레임 · 80ms)를 배경을 뺀 프레임(assets/splash/logo-motion-v2)으로 캔버스에 1회 재생한다.
    * GSAP 타임라인으로 프레임을 넘기므로 처음부터·목록 이동 때 항상 0프레임(원 2개)부터 다시 시작하고,
    * 마지막 프레임(완성 로고)에서 멈춘 채 게이트로 넘어간다. file://로 열어도 동작한다.
    */
   const MOTION_FRAMES = 64;
-  const MOTION_FRAME_MS = 52; // 원본 80ms를 약 1.5배 빠르게
+  const MOTION_FRAME_MS = 31; // 원본 80ms(5.1초) → 31ms(약 2초)
   const MOTION_SECONDS = (MOTION_FRAMES * MOTION_FRAME_MS) / 1000;
   /* 프레임 재생기: 배경을 뺀 webp 프레임을 캔버스에 그린다.
    * 프레임을 미리 ImageBitmap(디코딩이 끝난 그림)으로 바꿔 둔다. 그냥 Image를 그리면 브라우저가
@@ -320,7 +320,7 @@
     return { load, draw, count };
   }
 
-  const logoMotion = framePlayer('assets/splash/logo-motion', MOTION_FRAMES);
+  const logoMotion = framePlayer('assets/splash/logo-motion-v2', MOTION_FRAMES);
   const motionReady = logoMotion.load();
   const drawMotionFrame = (canvas, i) => logoMotion.draw(canvas, i);
   // 로딩 화면 책(사용자 제공 GIF): 원본 80ms → 60ms로 조금 빠르게. 스플래시 재생과 겹치지 않게 그 뒤에 불러온다

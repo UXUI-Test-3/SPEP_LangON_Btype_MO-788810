@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/base.css?v=202612083" />
+  <link rel="stylesheet" href="css/app.css?v=202612083" />
 </head>
 <body class="app">
   <main class="stage">
@@ -44,9 +44,9 @@
 #s-splash .sp-word { position: absolute; left: 108.1px; top: 408.4px; width: 143.935px; height: 39.922px; display: block; }
 #s-splash .sp-home { position: absolute; left: 113px; top: 746px; width: 134px; height: 34px; display: flex; align-items: center; }
 #s-splash .sp-home i { display: block; width: 134px; height: 5px; border-radius: 999px; background: #fff; }
-/* 로고 모션: 사용자 제공 영상(원 2개 → 리본 → 결합, 64프레임 · 80ms)의 배경을 투명하게 뺀 프레임을 캔버스로 1회 재생.
-   마지막 프레임의 로고가 원래 3D 로고(418:47407) 자리(x 119.8~246.2, y 249.7~382.6)에 오도록 배치 */
-#s-splash .sp-motion { position: absolute; left: 117.3px; top: 247.2px; width: 131.5px; height: 143px; pointer-events: none; will-change: transform; } /* 자기 레이어로 분리: 프레임이 바뀔 때 배경 사진까지 다시 그리지 않게 */
+/* 로고 모션: 사용자 제공 GIF(물음표 → S자 말풍선, 64프레임 · 80ms)의 배경을 투명하게 뺀 프레임을 캔버스로 1회 재생.
+   마지막 프레임의 로고가 Figma 2363:6861 로고 자리(x 119.8~246.2, y 249.7~382.6)에 오도록 배치 */
+#s-splash .sp-motion { position: absolute; left: 118.19px; top: 238.73px; width: 129.97px; height: 158.35px; pointer-events: none; will-change: transform; } /* 자기 레이어로 분리: 프레임이 바뀔 때 배경 사진까지 다시 그리지 않게 */
 </style>
 <section class="scr" id="s-splash" data-screen="splash">
   <div class="sp-bg" aria-hidden="true">
@@ -1015,7 +1015,12 @@
 #s-chat .ct-turn[data-from="ai"] .ct-bubble { background: rgba(255,255,255,.82); border: 1px solid #e3eaf2; border-radius: 24px 24px 24px 8px; filter: drop-shadow(0 4px 8px rgba(20,46,102,.06)); }
 #s-chat .ct-turn[data-from="me"] .ct-bubble { background: #eff4f9; border-radius: 24px 24px 8px 24px; }
 #s-chat .ct-guide { font-weight: 600; font-size: 14px; line-height: 1.4; letter-spacing: -0.28px; color: #4d5770; text-align: center; }
-#s-chat .ct-target { width: 318px; background: #fff; border: 1.5px solid #2f6bff; border-radius: 24px 24px 8px 24px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 8px 10px rgba(0,149,255,.1)); }
+#s-chat .ct-target { width: 318px; border: 1.5px solid transparent; border-radius: 24px 24px 8px 24px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 8px 10px rgba(0,149,255,.1));
+  /* 2363:5598 라인: Figma 그라데이션(#1158E8 → #2F6BFF → #3EE6C1)을 테두리에만 깔고 천천히 흘려 보낸다. 안쪽은 흰색(padding-box) */
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #1158e8 0%, #2f6bff 30%, #3ee6c1 50%, #2f6bff 70%, #1158e8 100%) 0 0 / 636px 100% repeat-x border-box;
+  animation: ctLineFlow 7s linear infinite; }
+@keyframes ctLineFlow { to { background-position: 0 0, 636px 0; } }
+@media (prefers-reduced-motion: reduce) { #s-chat .ct-target { animation: none; } }
 #s-chat .ct-en { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; font-size: 20px; line-height: 1.5; letter-spacing: -0.4px; white-space: nowrap; }
 #s-chat .ct-blank { height: 40px; min-width: 56px; padding: 0 14px; border-radius: 12px; background: #eff4f9; color: #4d5770; display: flex; align-items: center; justify-content: center; white-space: pre; }
 #s-chat .ct-blank.is-focus { background: #fff; border: 1.5px solid #3070f5; }
@@ -1110,6 +1115,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=202612083"></script>
 </body>
 </html>
